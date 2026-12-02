@@ -10,7 +10,10 @@ export const LOCALES = [
   { code: 'tk', name: 'Türkmençe', og: 'tk_TM' },
 ] as const
 
-export type SitePage = '' | 'release-notes'
+export type SitePage = '' | 'release-notes' | 'privacy'
+
+/** The day the privacy page's text last changed (YYYY-MM-DD); change it with the text. */
+export const PRIVACY_UPDATED = '2026-11-24'
 
 /** Every address on the site ends in a slash, as nginx serves them. */
 export function pagePath(locale: string, page: SitePage = ''): string {
@@ -40,13 +43,16 @@ export function useRelease() {
     const mb = info.size / 1_000_000
     return new Intl.NumberFormat(locale.value, { maximumFractionDigits: mb < 10 ? 1 : 0 }).format(mb)
   })
-  const date = computed(() => {
-    if (!info.date) return null
-    const parsed = new Date(`${info.date}T12:00:00Z`)
-    if (Number.isNaN(parsed.getTime())) return null
-    return new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(parsed)
-  })
+  const date = computed(() => formatDate(info.date, locale.value))
   return { info, sizeMB, date }
+}
+
+/** A YYYY-MM-DD date as the page's language writes it (long month, UTC), or null when empty or invalid. */
+export function formatDate(day: string, locale: string): string | null {
+  if (!day) return null
+  const parsed = new Date(`${day}T12:00:00Z`)
+  if (Number.isNaN(parsed.getTime())) return null
+  return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(parsed)
 }
 
 interface HeadOptions {

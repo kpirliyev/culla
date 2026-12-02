@@ -435,7 +435,7 @@ Goal: the same Culla on the Mac App Store, beside the disk image. The store upda
 - [ ] Run script 72, and scripts 69 to 71 again, since the update views moved into `Culla/Updates/UpdateViews.swift`. Not run on 2026-11-24: macOS refused the session access to the app's container, as in M8.
 - [ ] One-time setup: the Apple Distribution and Mac Installer Distribution certificates, the App ID, the profile `Culla Mac App Store` and the app record (owner; `Scripts/store.md`, "One-time setup").
 - [ ] `Scripts/store.sh --preflight` passes, then `Scripts/store.sh` makes the signed package. This path has never run; `Scripts/store.md` lists what is not known until it does.
-- [ ] A privacy policy address. The store requires one and the site has no privacy page.
+- [ ] A privacy policy address: `https://cullaapp.com/en/privacy/` (also `/ru/privacy/` and `/tk/privacy/`). The page was added to the site's source on 2026-11-24 and `site/test.sh` passes with it; the box is ticked when the owner has read it and it is deployed, so that the address answers.
 - [ ] The listing: name (is "Culla" free on the store?), description in English and Russian, screenshots from the sample shoot, the privacy answers, the age rating, and the EU trader declaration (owner).
 - [ ] Upload, submit for review, answer what the review asks (owner).
 - [ ] After approval: say on the site that Culla is also on the Mac App Store, and check that a Mac moving from the disk image to the store copy keeps its settings and sessions.
@@ -484,4 +484,4 @@ Nothing blocks the start of M0. The open items are needed at the milestone each 
 - [ ] The cameras or phones you shoot with, so their RAW formats are tested.
 - [x] The editor you hand off to: Photomator. Whether it reads Culla's sidecars (stars, the reject mark, the colour label) is to be checked in the application as part of M4's gate.
 - [x] An Apple Developer account for signing and notarization. In place since 2026-11-21; the bundle identifier stays `com.kpirliyev.Culla`.
-- [ ] For the Mac App Store (M9): the two store certificates, the provisioning profile and the app record; a privacy policy address; the listing's text and screenshots; and your decision on the EU trader declaration, which decides whether contact details are shown on the store page. `Scripts/store.md` has the steps.
+- [ ] For the Mac App Store (M9): the two store certificates, the provisioning profile and the app record; your reading of the privacy page and a deploy of the site, so that `https://cullaapp.com/en/privacy/` answers; the listing's text and screenshots; and your decision on the EU trader declaration, which decides whether contact details are shown on the store page. `Scripts/store.md` has the steps.

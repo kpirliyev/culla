@@ -924,6 +924,12 @@ code {
 .checksum { margin-top: 28px; display: grid; gap: 8px; }
 .checksum h3 { font-size: 1.0625rem; font-family: var(--font); }
 .checksum code { white-space: normal; word-break: break-all; }
+.privacy-updated { margin-top: 14px; color: var(--text-soft); font-size: 0.9375rem; }
+.privacy-section { margin-top: 44px; max-width: 42em; }
+.privacy-section h2 { font-size: 1.375rem; }
+.privacy-section p { margin-top: 12px; line-height: 1.6; }
+.privacy-section h2 + p { margin-top: 14px; }
+.privacy-section code { white-space: normal; overflow-wrap: anywhere; }
 .back { margin-top: 40px; }
 .lang-cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
 .lang-cards a {

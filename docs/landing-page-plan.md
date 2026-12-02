@@ -19,6 +19,7 @@ A plan for the public website of Culla, `https://cullaapp.com`. The site is in `
 | Contact | GitHub: an issue form for bugs, an issue form for feature requests, and Discussions for questions. No form on the page, and no email address on the page or in this repository | Decided by the owner on 2026-11-20. Bugs and ideas are public and searchable, the maker's address stays private, and the server has nothing to receive or send |
 | Counting | Visits are counted from the nginx log, which stores full IP addresses and is kept for 30 days. Downloads of each version are read once a day from GitHub's own count for each release asset. Both go into CSV files. A report page (GoAccess) is left for later | The owner needs both numbers; neither needs a script or cookie on the page |
 | Tracking | None. No cookies, no analytics script, no third-party fonts or scripts, and the page loads nothing from GitHub; it only links there. The page says plainly what the server log keeps and that the download comes from GitHub | The app uploads nothing and goes online only to read `update.json` from this site (since 2026-11-24); the site makes the same promise and needs no consent banner. The page says that the update check appears in the server log like a visit |
+| Privacy page | `/en/privacy/`, `/ru/privacy/` and `/tk/privacy/`, linked from the footer of every page. `https://cullaapp.com/en/privacy/` is the privacy policy address given to the Mac App Store | Added on 2026-11-24. App Store Connect requires a privacy policy address for every app, and the page gathers in one place what the Questions already said (see [The privacy page](#the-privacy-page)) |
 | Language switch | Three round flags (United Kingdom, Russia, Turkmenistan) in the top bar and the footer, each named for screen readers by the language's own name | Asked for by the owner on 2026-11-20 |
 | Icon | The page's icon and favicon are made from the Xcode project's app icon at every build | The owner plans to change the icon; replacing it in Xcode changes the site too |
 | Scripts on the page | The generated pages carry no framework script. One small hand-written script runs the keyboard demo and the copy-link button | Everything else works with JavaScript off, and the server can forbid inline scripts and styles |
@@ -43,7 +44,7 @@ Friendly, the opposite of corporate, in the spirit of free software: someone mad
 - **Apple Vision and the Neural Engine.** Culla's detection is Apple's Vision, Core Image and ImageIO, with no third-party models. Vision runs its models on the Neural Engine, GPU or CPU and chooses among them itself; macOS gives no supported reading of which one a run used. So the page says "built on Apple's Vision framework, which runs on your Mac's Neural Engine" and never shows a usage percentage.
 - **No performance claims.** No photos-per-second figure, no "in minutes", no "fast", "instant" or "faster than", no comparison of any kind. How quick culling feels is shown by the keyboard demo and described only as behaviour: every decision is one key, and you can start while Culla is still looking through the shoot.
 - **Sidecars are beta.** XMP sidecars carry a Beta label wherever they appear, and no editor is named as reading them. The hand-off the page leads with is the `_Rejected` folder.
-- **Not to claim.** Accuracy figures (detection defaults are provisional until M7), App Store availability, compatibility with a named editor.
+- **Not to claim.** Accuracy figures (detection defaults are provisional until M7), App Store availability, compatibility with a named editor. The privacy page has the site's one sentence about the Mac App Store, because the store's reviewers read that page before the app is live: it says what a copy from the store does (no update check, no connection) and not that such a copy can be had. Nothing else on the site names the store until the app is approved and live.
 
 ## Wireframes
 
@@ -138,7 +139,26 @@ Marked up as FAQ structured data.
 
 ### 10. Closing download
 
-A closing line, "Try it on your next shoot.", the download button again with the same quiet line, then a footer: release notes, "Source code" linking to the repository, "Report a problem" linking to the issue chooser (`https://github.com/kpirliyev/culla/issues/new/choose`), the language switch as flags, and the copyright line "© 2026 Kerim Pirliyev".
+A closing line, "Try it on your next shoot.", the download button again with the same quiet line, then a footer: release notes, "Privacy" linking to the privacy page, "Source code" linking to the repository, "Report a problem" linking to the issue chooser (`https://github.com/kpirliyev/culla/issues/new/choose`), the language switch as flags, and the copyright line "© 2026 Kerim Pirliyev".
+
+## The privacy page
+
+A page of its own in each language, `/en/privacy/`, `/ru/privacy/` and `/tk/privacy/`, in the sitemap and in the footer of every page. It was added on 2026-11-24 because App Store Connect asks every app for a privacy policy address; `https://cullaapp.com/en/privacy/` is the one to give. It is written in the page's voice, first person and plain, not as a legal form, and it promises nothing the app and the server do not already do.
+
+What it says, in this order:
+
+- **Your photos.** All the work happens on the Mac; nothing about the photos, the person or the Mac is sent anywhere. No account, no ads, no analytics. Decisions and settings are kept on the Mac.
+- **The update check.** The copy downloaded from the site reads `https://cullaapp.com/update.json` at most once a day and when the person chooses Check for Updates. The request carries nothing about the person, the Mac or the photos, not even the version; the daily check can be turned off in Settings. A copy from the Mac App Store has no update check and makes no connection at all.
+- **This site.** No cookies, no analytics, no accounts, no contact form, nothing loaded from other sites. The server's log records the IP address and browser, the time, the address asked for and the referring page; a new log every day, each deleted after 30 days. The update check appears in the same log. The daily totals of visits per language hold numbers, not addresses.
+- **The download.** It comes from GitHub, which keeps its own count and logs. Once a day the server asks GitHub for the number of downloads of each version.
+- **Questions.** GitHub Discussions and Issues, where a free account is needed and what is written is public. No email address.
+- **If this page changes.** The date at the top changes, and the repository's history shows what the page said before.
+
+Rules for changing it:
+
+- The facts must agree with the Questions ("Does it need the internet?", "Does this site count anything?"), with `docs/architecture.md` ("Checking for updates") and with what the server really does ([nginx](#nginx), [Counting downloads and visits](#counting-downloads-and-visits)). When one of those changes, the privacy page changes in the same commit, in all three languages.
+- The date under the title is `PRIVACY_UPDATED` in `site/composables/site.ts`. Change it whenever the text's meaning changes.
+- The Russian and the Turkmen wait for a native reader's check, like the rest of the copy.
 
 ## What is borrowed from good free product pages
 
@@ -155,7 +175,7 @@ Recalled for pattern, not for looks: IINA, Rectangle, Maccy, Stats, HandBrake, O
 
 ### The site
 
-- `site/` holds a Nuxt 4 project: `pages/index.vue`, one component per section, `i18n/` with `en`, `ru`, `tk` message files, `public/` for images. Each language also has `/release-notes/`, filled from a small data file per language, with a link to the same release on GitHub.
+- `site/` holds a Nuxt 4 project: `pages/index.vue`, one component per section, `i18n/` with `en`, `ru`, `tk` message files, `public/` for images. Each language also has `/release-notes/`, filled from a small data file per language, with a link to the same release on GitHub, and `/privacy/` (`pages/privacy.vue`), whose text is in the message files like the rest.
 - Modules: `@nuxtjs/i18n` and `@nuxt/image` (AVIF and WebP at fixed sizes). Nothing else.
 - Every language has its own address: `/en/`, `/ru/`, `/tk/`, with `hreflang` links between them and `/en/` marked as the default. The language is in the address, so no cookie is needed to remember it.
 - The icon: `site/scripts/sync-icon.mjs` reads the largest image in `Culla/Assets.xcassets/AppIcon.appiconset/` and writes the favicon, the touch icons, the icon in the page's top bar and the sharing image. It runs before every `npm run dev` and `npm run generate`, and its output is not committed. To change the icon, replace it in the Xcode project and build the site again.
@@ -254,6 +274,7 @@ If a need appears that these cannot meet, it would be one small Go service behin
 | L4 Demo | The keyboard demo | Works with keys and touch; still usable with Reduce Motion | Built; keys checked in a browser, touch not tried on a real phone |
 | L5 Server | nginx configuration, certificate, crontab renewal, the deploy script and the counting, tried on the server | `https://cullaapp.com` answers with a valid certificate, `certbot renew --dry-run` passes, a second deploy replaces the first cleanly, `/download` leads to the disk image on GitHub, and the day's visits and downloads show up in the CSV files | Written and tested locally, the nginx behaviour against nginx 1.26 in a podman container. Nothing has run on the server: the certificate, log rotation and the deploy over SSH are untried |
 | L6 Launch | Screenshots, the public repository with its issue forms and Discussions, the 1.0 release on GitHub, `release.json` | The download button fetches the notarized 1.0 from GitHub, and the three "Tell me" links open the right pages | Screenshots are in place since 2026-11-18, made by `Scripts/site-shots.sh` from 70 public-domain photos (see the note below); the owner has not approved them yet. `/download` still answers "not yet" |
+| L7 Privacy page | The privacy page in three languages, in the footer and the sitemap | The three pages are in the build and `site/test.sh` passes; the owner has read the English; the page is deployed | Built on 2026-11-24. Not deployed, and not yet read by the owner |
 
 L1 to L5 can be done before the app's M6. L6 waits for the notarized build.
 

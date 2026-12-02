@@ -42,4 +42,25 @@
     <xhtml:link rel="alternate" hreflang="tk" href="https://cullaapp.com/tk/release-notes/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://cullaapp.com/en/release-notes/"/>
   </url>
+  <url>
+    <loc>https://cullaapp.com/en/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cullaapp.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cullaapp.com/ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="tk" href="https://cullaapp.com/tk/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cullaapp.com/en/privacy/"/>
+  </url>
+  <url>
+    <loc>https://cullaapp.com/ru/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cullaapp.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cullaapp.com/ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="tk" href="https://cullaapp.com/tk/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cullaapp.com/en/privacy/"/>
+  </url>
+  <url>
+    <loc>https://cullaapp.com/tk/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cullaapp.com/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://cullaapp.com/ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="tk" href="https://cullaapp.com/tk/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cullaapp.com/en/privacy/"/>
+  </url>
 </urlset>

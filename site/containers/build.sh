@@ -50,6 +50,7 @@ done
 [ "$missing" = 0 ] || fail "the build is incomplete"
 for l in en ru tk; do
     [ -s "$out/$l/release-notes/index.html" ] || fail "missing $out/$l/release-notes/index.html"
+    [ -s "$out/$l/privacy/index.html" ] || fail "missing $out/$l/privacy/index.html"
 done
 say "ok   every page and icon is there"
 
@@ -63,6 +64,14 @@ inline="$(grep -rl --include='*.html' -e '<style' -e ' style=' -e ' onerror=' "$
 inline="$(grep -rlP --include='*.html' '<script(?![^>]*\b(?:src=|type="application/ld\+json"))' "$out" || true)"
 [ -z "$inline" ] || fail "inline <script> in: $inline"
 say "ok   no inline style, script or event handler in any page"
+
+# Every language page and privacy page links to its own language's privacy page.
+for l in en ru tk; do
+    for f in "$out/$l/index.html" "$out/$l/privacy/index.html"; do
+        grep -q "href=\"/$l/privacy/\"" "$f" || fail "$f has no link to /$l/privacy/"
+    done
+done
+say "ok   every language page and privacy page links to its language's /…/privacy/"
 
 node --input-type=module - "$out" <<'EOF' || fail "an icon has the wrong size or format"
 import sharp from 'sharp'

@@ -80,7 +80,7 @@ Filled in by the owner in App Store Connect. The wording rules of `docs/landing-
 | Category | Photography |
 | Price | Free |
 | Support URL | `https://github.com/kpirliyev/culla/issues` |
-| Privacy policy URL | Required for every app, and **there is none yet**: the site has no privacy page. A page on `cullaapp.com` in three languages, or a `PRIVACY.md` in the repository, is needed before submitting |
+| Privacy policy URL | `https://cullaapp.com/en/privacy/` (Russian: `https://cullaapp.com/ru/privacy/`; Turkmen: `https://cullaapp.com/tk/privacy/`). The page is in the site's source since 2026-11-24 (`site/pages/privacy.vue`, `docs/landing-page-plan.md`, "The privacy page"); **it must be deployed before submitting**, and the address checked in a browser |
 | App privacy | "Data Not Collected" is true for the store variant: it makes no connection |
 | Age rating | The questionnaire; nothing in Culla raises it |
 | Copyright | As in the app's Info.plist |
@@ -90,7 +90,7 @@ Filled in by the owner in App Store Connect. The wording rules of `docs/landing-
 
 Two things a reviewer may question: the "Beta" label on sidecars (the guidelines discourage beta software on the store), and why the app asks for whole folders (it moves rejected photos and writes sidecars beside the kept ones, only inside the folder the person opened).
 
-`cullaapp.com` must not mention the App Store until the app is approved and live (`docs/landing-page-plan.md`, "Not to claim").
+`cullaapp.com` must not say that Culla is on the App Store until the app is approved and live (`docs/landing-page-plan.md`, "Not to claim"). The one place the site names the store is the privacy page, which the reviewers read: it says that a copy from the Mac App Store has no update check and makes no connection, and nothing about where to get one.
 
 ## Upload and submit
 

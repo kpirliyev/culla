@@ -3,6 +3,7 @@
     "title": "Culla: a free Mac app for culling photos",
     "description": "Culla finds the blinks, the blur and the lookalikes in a shoot with Apple’s Vision framework, on your Mac. You decide, one key at a time. Free, no account, nothing uploaded.",
     "releaseNotesTitle": "Release notes · Culla",
+    "privacyTitle": "Privacy · Culla",
     "notFoundTitle": "Page not found · Culla",
     "ogAlt": "The Culla app icon"
   },
@@ -191,6 +192,7 @@
   },
   "footer": {
     "releaseNotes": "Release notes",
+    "privacy": "Privacy",
     "source": "Source code",
     "report": "Report a problem",
     "copyright": "© {year} Kerim Pirliyev"
@@ -204,6 +206,43 @@
     "shaHelp": "To check your download, run this in Terminal and compare the result with the line above:",
     "back": "Back to the Culla page",
     "github": "This release on GitHub"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "lead": "Culla collects nothing about you or your photos. This page says what the app and this site do, and what they keep.",
+    "updated": "Last changed {date}",
+    "photos": {
+      "title": "Your photos",
+      "p1": "Culla does all of its work on your Mac. Your photos never leave your Mac, and nothing about them, about you or about your Mac is sent anywhere.",
+      "p2": "The app has no account, no ads and no analytics. Your decisions and settings are kept on your Mac."
+    },
+    "update": {
+      "title": "The update check",
+      "p1": "The copy of Culla downloaded from this site asks the internet one thing: whether there is a newer version. At most once a day, and whenever you choose Check for Updates, it reads one small file, {file}.",
+      "p2": "That request carries nothing about you, your Mac or your photos, not even which version you have. You can turn the daily check off in Settings.",
+      "p3": "A copy of Culla from the Mac App Store has no update check and makes no connection at all."
+    },
+    "site": {
+      "title": "This site",
+      "p1": "No cookies, no analytics, no scripts watching you. The site has no accounts and no contact form, and its pages load nothing from other sites.",
+      "p2": "The server keeps an ordinary log to count visits. Like any web server’s log, it records your IP address and browser, along with the time, the address asked for and the page that linked to it. A new log is started every day, and each one is deleted after 30 days.",
+      "p3": "When the app checks for a newer version, that request shows up in the same log, just as a page visit does.",
+      "p4": "Once a day the server counts the visits in the log and keeps the totals for each language. The totals are numbers, with no addresses in them."
+    },
+    "download": {
+      "title": "The download",
+      "p1": "The download itself comes from GitHub, which keeps its own count and its own logs. Once a day the server asks GitHub how many times each version has been downloaded and keeps that number. It says nothing about who downloaded."
+    },
+    "questions": {
+      "title": "Questions",
+      "p1": "Ask on GitHub, where you can {question} in Discussions or {issue}. You need a free GitHub account to write there, and what you write there is public.",
+      "question": "ask a question",
+      "issue": "report a problem"
+    },
+    "changes": {
+      "title": "If this page changes",
+      "p1": "The date at the top changes with it. The page is part of Culla’s code on {github}, where its history shows what it said before."
+    }
   },
   "notFound": {
     "title": "This page isn’t here.",

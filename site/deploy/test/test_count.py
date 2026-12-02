@@ -120,6 +120,7 @@ class VisitTests(CountTestCase):
             page("/en/", status=301),
             page("/en/index.html"),
             page("/ru/release-notes/"),
+            page("/tk/privacy/"),
             page("/", status=302),
             page("/tk/", method="POST"),
             page("/tk/", ip="2001:db8:5:6::1"),

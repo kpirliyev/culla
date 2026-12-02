@@ -3,6 +3,7 @@
     "title": "Culla: suratlary saýlamak üçin mugt Mac programmasy",
     "description": "Culla surata düşüriş bukjasyndaky ýumuk gözleri, bulaşyk we meňzeş kadrlary Apple-yň Vision freýmworky bilen Mac-yňyzyň özünde tapýar. Karary siz berýärsiňiz, her gezek bir düwme bilen. Mugt, hasap gerek däl, hiç zat ýüklenmeýär.",
     "releaseNotesTitle": "Wersiýa bellikleri · Culla",
+    "privacyTitle": "Gizlinlik · Culla",
     "notFoundTitle": "Sahypa tapylmady · Culla",
     "ogAlt": "Culla programmasynyň nyşany"
   },
@@ -191,6 +192,7 @@
   },
   "footer": {
     "releaseNotes": "Wersiýa bellikleri",
+    "privacy": "Gizlinlik",
     "source": "Çeşme kody",
     "report": "Mesele barada habar beriň",
     "copyright": "© {year} Kerim Pirliýew"
@@ -204,6 +206,43 @@
     "shaHelp": "Ýüklän faýlyňyzy barlamak üçin şu buýrugy Terminalda işlediň we netijäni ýokardaky setir bilen deňeşdiriň:",
     "back": "Culla sahypasyna gaýt",
     "github": "Bu wersiýa GitHub-da"
+  },
+  "privacy": {
+    "title": "Gizlinlik",
+    "lead": "Culla siz ýa-da suratlaryňyz barada hiç zat ýygnamaýar. Bu sahypada programmanyň we bu saýtyň näme edýändigi hem-de näme saklaýandygy aýdylýar.",
+    "updated": "Soňky üýtgeşme: {date}",
+    "photos": {
+      "title": "Suratlaryňyz",
+      "p1": "Culla ähli işini Mac-yňyzyň özünde edýär. Suratlaryňyz Mac-yňyzdan çykmaýar, olar, siz ýa-da Mac-yňyz barada hiç zat hiç ýere iberilmeýär.",
+      "p2": "Programmada hasap ýok, mahabat ýok, analitika ýok. Kararlaryňyz we sazlamalaryňyz Mac-yňyzda saklanýar."
+    },
+    "update": {
+      "title": "Täzelenmeleri barlamak",
+      "p1": "Culla-nyň şu saýtdan ýüklenen nusgasy internetden ýeke-täk zady soraýar: täze wersiýanyň çykan-çykmandygyny. Günde iň köp bir gezek, şeýle hem siz «Täzelenmeleri barla» buýrugyny saýlanyňyzda ol kiçijik bir faýly okaýar: {file}.",
+      "p2": "Bu haýyşda siz, Mac-yňyz ýa-da suratlaryňyz barada hiç zat ýok, hatda sizdäki wersiýanyň belgisi hem ýok. Gündelik barlagy Sazlamalarda öçürip bolýar.",
+      "p3": "Culla-nyň Mac App Store-dan alnan nusgasynda täzelenmeleri barlamak ýok we ol tora asla birikmeýär."
+    },
+    "site": {
+      "title": "Bu saýt",
+      "p1": "Cookie ýok, analitika ýok, sizi yzarlaýan skript ýok. Saýtda hasap hem, habarlaşmak formasy hem ýok, sahypalary bolsa beýleki saýtlardan hiç zat ýüklemeýär.",
+      "p2": "Serwer gelişleri sanamak üçin adaty žurnal ýöredýär. Islendik web-serweriň žurnaly ýaly, onda IP salgyňyz we brauzeriňiz, şeýle hem wagt, soralan salgy we size şol salgyny görkezen sahypa ýazylýar. Her gün täze žurnal başlanýar, olaryň her biri 30 günden soň pozulýar.",
+      "p3": "Programma täze wersiýany barlanda, bu haýyş hem sahypa gelişi ýaly şol žurnala düşýär.",
+      "p4": "Serwer günde bir gezek žurnaldaky gelişleri sanaýar we her dil boýunça jemini saklaýar. Bu diňe sanlar, olarda salgy ýok."
+    },
+    "download": {
+      "title": "Ýüklemek",
+      "p1": "Programmanyň özi GitHub-dan ýüklenýär, GitHub bolsa ýüklemeleri özi sanaýar we öz žurnallaryny ýöredýär. Serwer günde bir gezek GitHub-dan her wersiýanyň näçe gezek ýüklenendigini soraýar we şol sany saklaýar. Bu san kimiň ýükländigi barada hiç zat aýtmaýar."
+    },
+    "questions": {
+      "title": "Soraglar",
+      "p1": "GitHub-da soraň: ol ýerde Discussions bölüminde {question} ýa-da {issue} bilersiňiz. Ol ýerde ýazmak üçin mugt GitHub hasaby gerek, ol ýerde ýazan zadyňyzy hem hemmeler görýär.",
+      "question": "sorag berip",
+      "issue": "mesele barada habar berip"
+    },
+    "changes": {
+      "title": "Bu sahypa üýtgese",
+      "p1": "Ýokardaky sene hem üýtgeýär. Bu sahypa Culla-nyň {github}-daky kodunyň bir bölegi, onuň taryhynda öň näme ýazylandygy görünýär."
+    }
   },
   "notFound": {
     "title": "Bu sahypa ýok.",

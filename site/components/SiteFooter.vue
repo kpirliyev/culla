@@ -10,6 +10,7 @@ const { locale, t } = useI18n()
     <div class="wrap footer-inner">
       <ul class="footer-links">
         <li><a :href="pagePath(locale, 'release-notes')">{{ t('footer.releaseNotes') }}</a></li>
+        <li><a :href="pagePath(locale, 'privacy')">{{ t('footer.privacy') }}</a></li>
         <li><a :href="GITHUB.repo" rel="noopener">{{ t('footer.source') }}</a></li>
         <li><a :href="GITHUB.choose" rel="noopener">{{ t('footer.report') }}</a></li>
       </ul>
