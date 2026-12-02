@@ -120,7 +120,7 @@ xcodebuild -project "$REPO/Culla.xcodeproj" -scheme Culla -configuration Release
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY_NAME" DEVELOPMENT_TEAM="$TEAM" \
     ENABLE_HARDENED_RUNTIME=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS="--timestamp" \
     >"$OUT/archive.log" 2>&1 \
-    || { grep -E "error:" "$OUT/archive.log" | head -20 >&2; fail 2 "the archive failed; log: $OUT/archive.log"; }
+    || { LC_ALL=C grep -a -E "error:" "$OUT/archive.log" | head -20 >&2; fail 2 "the archive failed; log: $OUT/archive.log"; }
 
 cat >"$OUT/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -136,7 +136,7 @@ PLIST
 say "Exporting with Developer ID…"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$OUT/ExportOptions.plist" -exportPath "$EXPORT" \
     >"$OUT/export.log" 2>&1 \
-    || { grep -E "error" "$OUT/export.log" | head -20 >&2; fail 2 "the export failed; log: $OUT/export.log"; }
+    || { LC_ALL=C grep -a -E "error" "$OUT/export.log" | head -20 >&2; fail 2 "the export failed; log: $OUT/export.log"; }
 APP="$EXPORT/Culla.app"
 [ -d "$APP" ] || fail 2 "the export made no Culla.app; log: $OUT/export.log"
 

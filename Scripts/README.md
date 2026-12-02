@@ -9,7 +9,7 @@
 - `check-accessibility.py` checks the SwiftUI sources for controls VoiceOver could not name (`ui-all.sh` runs it first).
 - `l10n-screens.py <run> <English run> [--allow <file>]` lists the text a run in Russian or Turkmen still shows exactly as the English run does (menus, accessibility trees, dump text), leaving out what is the same in every language. See "Screens in other languages" below.
 - `l10n.py` checks, exports and imports the translations in every `*.xcstrings` catalog (Python standard library only; the translator's file format is described at the top of the script). `l10n.py check` finds entries without a comment, placeholders that differ from the English, missing plural forms and stale or duplicate keys; `check --require ru,tk` also fails on anything untranslated. `l10n.py stats` counts translated and missing entries per catalog. `l10n.py clean [--dry-run]` undoes what building in the Xcode IDE may do to the catalogs: it removes entries Xcode's string extraction added (not `manual`, no comment; the extraction files a key of its own such as "hint.pick" again under its English default) and marks a stale entry the Swift code still uses `manual` again, listing stale entries nothing uses. It writes only when something changed. The app target has extraction off (`SWIFT_EMIT_LOC_STRINGS = NO`); Swift packages have no supported setting to turn it off, so run `clean` (and then `check`) after working on the package in Xcode. `l10n.py export ru --out ru.json [--missing-only]` writes what a translator needs, and `l10n.py import ru ru.json` merges it back after checking it. See `docs/localization.md`.
-- `site-shots.sh [shoot folder] [--evidence <file name>]` makes the landing page's screenshots; see "Screenshots for the site" below.
+- `site-shots.sh [shoot folder] [--store] [--evidence <file name>]` makes the landing page's screenshots, or with `--store` the Mac App Store listing's; see "Screenshots for the site" below.
 - `make-dmg.sh [--build] [--app <Culla.app>] [--out <dmg>]` makes a disk image from a Release build, after checking it holds no automation code and exactly the four entitlements (sandbox, user-selected files, app-scoped bookmarks, outgoing connections for Check for Updates). It signs nothing; with `--build` the app is ad hoc signed, for a rehearsal without an account.
 - `release.sh [--tag <tag>] [--out <folder>] [--skip-notarize] [--preflight]` makes the release image: archives, exports with Developer ID, checks the app, makes the image with `make-dmg.sh`, signs it, notarizes it, staples the ticket and asks Gatekeeper. `.github/workflows/release.yml` runs it when a tag `v<version>` is pushed and attaches the image to a draft GitHub Release. `release.md` explains every step and the one-time setup.
 - `crash-reports.py [--minutes N] [--max-reports N] [--max-lines N]` prints the newest macOS crash reports: the exception, the termination reason and the crashed thread's backtrace. The GitHub workflows run it when the package's tests fail, because a test process that dies inside a system framework leaves nothing in the test output. `.github/workflows/tests.yml` runs the tests and the translation check on GitHub's runner without a release tag (on pushes to `main` that touch the code, or started by hand).
@@ -20,7 +20,7 @@
 Scripts/ui-run.sh Scripts/ui/01-first-open.json --reset
 ```
 
-`ui-run.sh` builds the Debug app (DerivedData outside the repo; override with `CULLA_DERIVED_DATA`), copies the shoot into the app's sandbox container under `~/Library/Containers/com.kpirliyev.Culla/Data/tmp/CullaAutomation/shoots/`, starts the app in the background with the script, waits for it to quit, and prints the output folder (`…/CullaAutomation/runs/<script>-<time>-<pid>/`). It holds the PNG snapshots, the JSON dumps, `result.json` (every step with its time, and the failure if any) and `app.log`.
+`ui-run.sh` builds the Debug app as `com.kpirliyev.Culla.automation` (the build setting `CULLA_BUNDLE_SUFFIX=.automation`, which only the app target reads) into `build/ui/DerivedData` (override with `CULLA_DERIVED_DATA`), copies the shoot into that app's sandbox container under `~/Library/Containers/com.kpirliyev.Culla.automation/Data/tmp/CullaAutomation/shoots/`, starts the app in the background with the script, waits for it to quit, and prints the output folder (`…/CullaAutomation/runs/<script>-<time>-<pid>/`). It holds the PNG snapshots, the JSON dumps, `result.json` (every step with its time, and the failure if any) and `app.log`.
 
 | Option | Meaning |
 | --- | --- |
@@ -33,7 +33,11 @@ Scripts/ui-run.sh Scripts/ui/01-first-open.json --reset
 
 Exit status: 0 when every step passed, 1 when a step failed, 2 when the build failed, 124 on timeout.
 
-Automation runs never touch a person's sessions: they use their own database (`Application Support/Culla-Automation`), thumbnail cache and settings. The app runs without a Dock icon, never takes focus, and quits by itself; a watchdog ends it when the script's `timeout` passes. Keys are sent through the same key router real key presses use. The harness is compiled into Debug builds only.
+**A container of its own.** The harness's app has its own bundle identifier, so it has its own sandbox container, and nothing the scripts do reaches the real app's (`com.kpirliyev.Culla`). It has to be so: once a signed copy of Culla is installed, macOS protects the real container from other programs, and every script stopped at its first `mkdir` with "Operation not permitted" (from 2026-11-24 until this was changed on 2026-12-02). No privacy permission is needed for the automation container. `--no-build` refuses an app with any other identifier, so a build made before the change cannot run in the real container. Files the old harness left in the real container (`Data/tmp/CullaAutomation`, and `Culla-Automation` in its `Library/Application Support` and `Library/Caches`) are no longer used; the owner may delete them.
+
+**Disk space.** The container's `tmp` is the system's to purge: when the disk is nearly full macOS empties it, shoot copies and run folders included, in the middle of a run (it happened on 2026-12-02 with 16 GB free of 460, during the 10,000-photo script). Copy out what must be kept, and free space before the large scripts: the 10,000-photo run needs about 4.2 GB, and the 2,000, 5,000 and 10,000-photo fixtures take 3.5 GB in `build/ui/culla-fixtures` (delete them when done; they are generated again on demand).
+
+Automation runs never touch a person's sessions: they use their own database (`Application Support/Culla-Automation`), thumbnail cache and settings, all inside the automation container. The app runs without a Dock icon, never takes focus, and quits by itself; a watchdog ends it when the script's `timeout` passes. Keys are sent through the same key router real key presses use. The harness is compiled into Debug builds only.
 
 ## Running every script
 
@@ -48,7 +52,7 @@ Each script says what it needs in a `needs` object at its top, so the setup is d
 | Key | Meaning |
 | --- | --- |
 | `"reset": true` | Run with `--reset`. |
-| `"shoot": "sample"` | `sample` (35 photos, the default), `large` (`make_large_photos.py`), `2000`, `5000` or `10000` (`make_sample_shoot.py --count N`). Missing fixtures are generated once into `$CULLA_FIXTURES` (default: `culla-fixtures` beside the DerivedData folder); `CULLA_SHOOT_2000`, `CULLA_SHOOT_5000` and `CULLA_LARGE_PHOTOS` point at existing ones. |
+| `"shoot": "sample"` | `sample` (35 photos, the default), `large` (`make_large_photos.py`), `2000`, `5000` or `10000` (`make_sample_shoot.py --count N`). Missing fixtures are generated once into `$CULLA_FIXTURES` (default: `culla-fixtures` beside the DerivedData folder, so `build/ui/culla-fixtures`), with the first of `python3`, `python3.14`, `python3.13` and `python3.12` that has Pillow; `CULLA_SHOOT_2000`, `CULLA_SHOOT_5000` and `CULLA_LARGE_PHOTOS` point at existing ones. |
 | `"after": "<script>"` | Runs only when that script passed earlier in the same run (scripts run in file-name order). |
 | `"keepShoot": true` | Run with `--keep-shoot`. |
 | `"prepare": [["copy", "a.jpg", "b.jpg"], ["remove", "c.jpg"]]` | Changes the container's copy of the shoot first (a copy is touched, so it is newer). |
@@ -282,7 +286,7 @@ Example:
 For 04:
 
 ```bash
-SHOOT=~/Library/Containers/com.kpirliyev.Culla/Data/tmp/CullaAutomation/shoots/CullaSampleShoot
+SHOOT=~/Library/Containers/com.kpirliyev.Culla.automation/Data/tmp/CullaAutomation/shoots/CullaSampleShoot
 cp "$SHOOT/horizon_1.jpg" "$SHOOT/added_late.jpg"; touch "$SHOOT/added_late.jpg"; rm "$SHOOT/sonoma_4_small.jpg"
 Scripts/ui-run.sh Scripts/ui/04-reopen-with-changes.json --keep-shoot
 ```
@@ -304,6 +308,7 @@ Scripts/l10n-screens.py <66-screens-ru run folder> <65-screens-en run folder>
 ```bash
 Scripts/site-shots.sh                       # the demo shoot in culla-demo-shoot/photos
 Scripts/site-shots.sh <folder> --no-build   # another folder, the app already built
+Scripts/site-shots.sh --store               # the Mac App Store listing's screenshots instead
 ```
 
 `site-shots.sh` makes the five screenshots of the landing page in English, Russian and Turkmen and writes them to `site/public/shots/<slot>.<lang>.png`, replacing what is there. It copies the folder's finished photos (not `.part` files) to a staging folder called `Portraits`, the name the window shows, renamed `IMG_4101.jpg` upward in capture-time order so no photographer's name or source shows in a screenshot (the copies are unchanged, so capture times are kept). The screenshots are taken with the stack time gap set to 300 s (`--stack-gap` changes it), because the demo photos are published frames taken minutes apart; it is set as the open shoot's own tuning, as the tuning panel would, and the app's default and every other threshold are unchanged. Then:
@@ -322,4 +327,6 @@ Scripts/site-shots.sh <folder> --no-build   # another folder, the app already bu
 | `how-3-decide` | 960 × 720, stack review after P and X | all | 800 × 600 |
 
 Snapshots are taken at 2× and scaled down, so each PNG is twice the largest size the page shows it at. The app is always dark, as the site is by default. `--evidence <file name>` (the original name) picks the Eyes Closed photo by hand when the one chosen is a photo whose eyes are in fact open. The scripts are outside `ui/`, so `ui-all.sh` never runs them.
+
+**For the Mac App Store.** `site-shots.sh --store` runs the same steps on the App Store variant (`ui-run.sh --store`) in English and Russian, the two of the app's languages App Store Connect has, and writes four screenshots per language to `appstore_meta/screenshots/en-US/` and `appstore_meta/screenshots/ru/` (`--out` changes the folder): `01-stack-review`, `02-all-photos`, `03-eyes-closed` and `04-decide`, the scenes of the slots `hero-stack-review`, `how-2-groups`, `vision-evidence` and `how-3-decide`. Every window is 1280 × 800 points and is kept whole at the snapshot's own 2560 × 1600 pixels, a size the store accepts, without an alpha channel, which the store refuses. A file of the same name is replaced and nothing else in the folders is touched. First run on 2026-12-02; the run takes about two minutes.
 

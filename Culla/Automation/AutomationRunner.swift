@@ -38,10 +38,12 @@ final class AutomationRunner {
         guard UserDefaults.standard.bool(forKey: Argument.reset) else { return }
         try? FileManager.default.removeItem(at: environment.dataFolder)
         try? FileManager.default.removeItem(at: environment.cacheFolder)
-        if let suite = environment.defaultsSuite {
-            UserDefaults.standard.removePersistentDomain(forName: suite)
-            UserDefaults(suiteName: suite)?.synchronize()
-        }
+        // The automation suite, or the standard domain of a build made as the automation
+        // identifier: never the domain of a build with the app's usual identifier.
+        let domain = environment.defaultsDomain
+        guard environment.defaultsSuite != nil || domain == AppEnvironment.automationIdentifier else { return }
+        UserDefaults.standard.removePersistentDomain(forName: domain)
+        environment.makeDefaults().synchronize()
     }
 
     /// A key-down event typing `typed` on the key with virtual key code `keyCode`, with modifier

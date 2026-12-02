@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Makes the landing page's screenshots from the app. Run by Scripts/site-shots.sh.
+"""Makes the landing page's screenshots from the app, or the Mac App Store listing's (--store).
+Run by Scripts/site-shots.sh.
 
   site-shots.py stage <shoot folder> <staging folder> <names.json>
       Copies the shoot's finished image files (never .part or hidden files) to the staging
@@ -9,17 +10,19 @@
   site-shots.py probe <stack gap> <out.json>
       Writes the probe script: open the shoot, set the stack time gap, analyse, dump.
 
-  site-shots.py script <probe.json> <language> <out.json> <stack gap> <names.json> [<evidence photo>]
+  site-shots.py script <probe.json> <language> <out.json> <stack gap> <names.json> [<evidence photo>] [--store]
       Writes the capture script for one language. What each slot shows is chosen from the probe
       dump (what Culla found in the shoot), never by file name: the stack with the most frames,
       a photo flagged for closed eyes, and so on. Prints what it chose, and a warning for a slot
       that has to fall back because the shoot has nothing to show for it. <evidence photo>, an
       original file name, picks the Eyes Closed photo for vision-evidence by hand (when Culla flags a
-      photo whose eyes are in fact open).
+      photo whose eyes are in fact open). With --store every window is the store's size.
 
-  site-shots.py finish <run folder> <language> <shots folder>
+  site-shots.py finish <run folder> <language> <shots folder> [--store]
       Crops and scales the run's snapshots to the slots' sizes and writes
-      <shots folder>/<slot>.<language>.png.
+      <shots folder>/<slot>.<language>.png. With --store it writes the store's four screenshots
+      instead, whole windows at their own pixels and without an alpha channel, to
+      <shots folder>/<en-US or ru>/<name>.png.
 
 Python standard library only; cropping and scaling use site-shots/crop.swift.
 """
@@ -45,6 +48,19 @@ SLOTS = {
     "how-3-decide":      {"window": [960, 720], "crop": None, "size": [800, 600]},
 }
 
+# The Mac App Store listing: one window size for every scene, kept whole at its own pixels
+# (2560 × 1600, a size App Store Connect accepts), and the file each slot's scene becomes, in
+# the listing's order. how-1-open is still taken but is not a store screenshot. App Store Connect
+# has no Turkmen; its folders are named by its own language codes.
+STORE_WINDOW = [1280, 800]
+STORE_SHOTS = [
+    ("01-stack-review", "hero-stack-review"),
+    ("02-all-photos", "how-2-groups"),
+    ("03-eyes-closed", "vision-evidence"),
+    ("04-decide", "how-3-decide"),
+]
+STORE_FOLDERS = {"en": "en-US", "ru": "ru"}
+
 
 # What was chosen is said once, for the first language; the others choose the same.
 SAY = True
@@ -60,8 +76,8 @@ def note(text):
         print(f"site-shots: {text}", file=sys.stderr)
 
 
-def resize(slot):
-    width, height = SLOTS[slot]["window"]
+def resize(slot, store=False):
+    width, height = STORE_WINDOW if store else SLOTS[slot]["window"]
     return [{"windowSize": [width, height]}, {"sleep": 0.3}, {"wait": "idle", "timeout": 60}]
 
 
@@ -173,27 +189,27 @@ def build_probe(gap):
     }
 
 
-def build_script(probe, language, gap, names, evidence=None):
+def build_script(probe, language, gap, names, evidence=None, store=False):
     global SAY
     SAY = language == "en"
     photos = {p["id"]: p for p in probe.get("photos") or []}
     members = probe.get("groupMembers") or {}
     steps = [
         {"log": "Written by Scripts/site-shots.py: the landing page's screenshots, chosen by what Culla found in the shoot."},
-        *resize("how-1-open"),
+        *resize("how-1-open", store),
         {"open": "$SHOOT"},
         *snapshot("how-1-open"),
         *set_stack_gap(gap),
         {"wait": "analysis", "timeout": 840},
         {"wait": "grouping", "timeout": 120},
         {"group": "allPhotos"},
-        *resize("how-2-groups"),
+        *resize("how-2-groups", store),
         *snapshot("how-2-groups"),
     ]
 
     ranked = rank_stacks(probe)
     # The hero: stack review of the best stack.
-    steps += resize("hero-stack-review")
+    steps += resize("hero-stack-review", store)
     if ranked:
         index, stack = ranked[0]
         note(f"hero-stack-review: stack {index + 1} of {len(ranked)}, {len(stack['members'])} frames, "
@@ -211,7 +227,7 @@ def build_script(probe, language, gap, names, evidence=None):
 
     # Evidence: the loupe on a photo flagged for closed eyes, zoomed to the face.
     steps += [{"group": "allPhotos"}, {"wait": "idle", "timeout": 60}]
-    steps += resize("vision-evidence")
+    steps += resize("vision-evidence", store)
     closed = members.get("eyesClosed") or []
     blurry = members.get("blurry") or []
     if closed:
@@ -243,7 +259,7 @@ def build_script(probe, language, gap, names, evidence=None):
     steps += snapshot("vision-evidence")
 
     # Deciding: P and X on frames of another stack (the same one when there is only one).
-    steps += resize("how-3-decide")
+    steps += resize("how-3-decide", store)
     if ranked:
         index, stack = ranked[1] if len(ranked) > 1 else ranked[0]
         frames = stack["members"]
@@ -276,12 +292,46 @@ def build_script(probe, language, gap, names, evidence=None):
         "needs": {"reset": True},
         "language": language,
         "timeout": 1200,
-        "window": SLOTS["how-1-open"]["window"],
+        "window": STORE_WINDOW if store else SLOTS["how-1-open"]["window"],
         "steps": steps,
     }
 
 
-def finish(run, language, shots):
+def pixel_size(path):
+    """A PNG's width and height in pixels, as sips reads them."""
+    result = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", path], capture_output=True, text=True)
+    values = {}
+    for line in result.stdout.splitlines():
+        key, _, value = line.strip().partition(":")
+        if key in ("pixelWidth", "pixelHeight"):
+            values[key] = int(value)
+    return [values.get("pixelWidth"), values.get("pixelHeight")]
+
+
+def finish_store(run, language, shots, tool):
+    """The store's screenshots: each scene's whole window, at the snapshot's own pixels, opaque."""
+    if language not in STORE_FOLDERS:
+        raise SystemExit(f"site-shots: App Store Connect has no language {language}")
+    folder = os.path.join(shots, STORE_FOLDERS[language])
+    os.makedirs(folder, exist_ok=True)
+    size = [v * SCALE for v in STORE_WINDOW]
+    for name, slot in STORE_SHOTS:
+        source = os.path.join(run, f"{slot}.png")
+        if not os.path.exists(source):
+            raise SystemExit(f"site-shots: the run made no {slot}.png ({run})")
+        if pixel_size(source) != size:
+            raise SystemExit(f"site-shots: {source} is {pixel_size(source)} pixels, not {size}")
+        target = os.path.join(folder, f"{name}.png")
+        if os.path.exists(target):
+            os.remove(target)
+        result = subprocess.run([tool, source, target, "0", "0", *map(str, size), *map(str, size), "--opaque"],
+                                capture_output=True, text=True)
+        if result.returncode != 0 or not os.path.exists(target):
+            raise SystemExit(f"site-shots: cannot write {target}: {result.stderr.strip()}")
+        print(target)
+
+
+def finish(run, language, shots, store=False):
     os.makedirs(shots, exist_ok=True)
     with tempfile.TemporaryDirectory() as scratch:
         tool = os.path.join(scratch, "crop")
@@ -290,6 +340,9 @@ def finish(run, language, shots):
                                 capture_output=True, text=True)
         if result.returncode != 0:
             raise SystemExit(f"site-shots: cannot build crop.swift: {result.stderr.strip()}")
+        if store:
+            finish_store(run, language, shots, tool)
+            return
         for slot, spec in SLOTS.items():
             source = os.path.join(run, f"{slot}.png")
             if not os.path.exists(source):
@@ -306,6 +359,9 @@ def finish(run, language, shots):
 
 
 def main(argv):
+    store = "--store" in argv[2:]
+    if store:
+        argv = [a for a in argv if a != "--store"]
     if len(argv) == 5 and argv[1] == "stage":
         stage(argv[2], argv[3], argv[4])
     elif len(argv) == 4 and argv[1] == "probe":
@@ -316,11 +372,11 @@ def main(argv):
             probe = json.load(file)
         with open(argv[6]) as file:
             names = json.load(file)
-        script = build_script(probe, argv[3], float(argv[5]), names, argv[7] if len(argv) == 8 else None)
+        script = build_script(probe, argv[3], float(argv[5]), names, argv[7] if len(argv) == 8 else None, store)
         with open(argv[4], "w") as file:
             json.dump(script, file, indent=1, ensure_ascii=False)
     elif len(argv) == 5 and argv[1] == "finish":
-        finish(argv[2], argv[3], argv[4])
+        finish(argv[2], argv[3], argv[4], store)
     else:
         raise SystemExit(__doc__)
 

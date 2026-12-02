@@ -3,8 +3,14 @@ import Foundation
 /// Where the app keeps its data, and whether it runs a UI automation script.
 ///
 /// Automation runs keep their own database, thumbnail cache and settings, so a script that
-/// resets them can never touch the sessions of a person using the app.
+/// resets them can never touch the sessions of a person using the app. The harness builds the
+/// app as `com.kpirliyev.Culla.automation` (`CULLA_BUNDLE_SUFFIX`), which gives it a sandbox
+/// container of its own and so settings of its own in the standard domain; a build with the
+/// app's usual identifier keeps automation settings in a suite of that name instead.
 struct AppEnvironment: Sendable {
+    /// The bundle identifier of the harness's builds, and the automation suite's name.
+    static let automationIdentifier = "com.kpirliyev.Culla.automation"
+
     /// True when a debug build was launched with an automation script.
     let isAutomation: Bool
     /// The app's folder in Application Support: the database lives here.
@@ -35,7 +41,10 @@ struct AppEnvironment: Sendable {
             isAutomation: automation,
             dataFolder: support.appendingPathComponent(name, isDirectory: true),
             cacheFolder: caches.appendingPathComponent(name, isDirectory: true),
-            defaultsSuite: automation ? "com.kpirliyev.Culla.automation" : nil
+            // `UserDefaults(suiteName:)` refuses the app's own identifier: a build made as the
+            // automation identifier uses its standard domain, which lives in its own container.
+            defaultsSuite: automation && Bundle.main.bundleIdentifier != automationIdentifier
+                ? automationIdentifier : nil
         )
     }
 

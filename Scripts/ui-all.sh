@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs every UI automation script in Scripts/ui/ in order, each with the setup its "needs" header
-# asks for, and prints a pass/fail table. Builds the Debug app once.
+# asks for, and prints a pass/fail table. Builds the Debug app once, as ui-run.sh does: as
+# com.kpirliyev.Culla.automation, with a sandbox container of its own.
 #
 # Usage: Scripts/ui-all.sh [--quick] [--optimized] [--only <pattern>] [--no-build]
 #   --quick          skip the slow scripts (those marked "slow": large shoots)
@@ -24,29 +25,29 @@
 #   "store": true          for the App Store variant only: skipped here, since this builds the
 #                          direct variant; run it with ui-run.sh --store
 #
-# Fixtures that are missing are generated once into a cache folder outside the repository:
-# $CULLA_FIXTURES (default: next to the DerivedData folder ui-run.sh uses). Point
+# Fixtures that are missing are generated once into a cache folder, $CULLA_FIXTURES (default:
+# next to the DerivedData folder ui-run.sh uses, build/ui/culla-fixtures, git-ignored). Point
 # CULLA_SHOOT_2000, CULLA_SHOOT_5000, CULLA_SHOOT_10000 or CULLA_LARGE_PHOTOS at existing folders to skip that.
 # Exit status: 0 when every script that ran passed, 1 otherwise, 2 when the build failed.
 set -uo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DERIVED="${CULLA_DERIVED_DATA:-/private/tmp/claude-501/-Users-kpirliyev--claude-spares-spare-GbpzHL/8f631fd4-fb21-48e3-9a6a-52261335d745/scratchpad/DerivedData-ui}"
+DERIVED="${CULLA_DERIVED_DATA:-$REPO/build/ui/DerivedData}"
 FIXTURES="${CULLA_FIXTURES:-$(dirname "$DERIVED")/culla-fixtures}"
 SAMPLE="$DERIVED/CullaSampleShoot"
-CONTAINER_SHOOTS="$HOME/Library/Containers/com.kpirliyev.Culla/Data/tmp/CullaAutomation/shoots"
+CONTAINER_SHOOTS="$HOME/Library/Containers/com.kpirliyev.Culla.automation/Data/tmp/CullaAutomation/shoots"
 
 QUICK=0
 ONLY=""
 BUILD=1
-EXTRA=()
+EXTRA=(CULLA_BUNDLE_SUFFIX=.automation)
 while [ $# -gt 0 ]; do
     case "$1" in
         --quick) QUICK=1; shift ;;
         --only) ONLY="$2"; shift 2 ;;
         --no-build) BUILD=0; shift ;;
-        --optimized) DERIVED="$DERIVED-optimized"; EXTRA=(SWIFT_OPTIMIZATION_LEVEL=-O GCC_OPTIMIZATION_LEVEL=s SWIFT_COMPILATION_MODE=wholemodule); shift ;;
-        -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --optimized) DERIVED="$DERIVED-optimized"; EXTRA+=(SWIFT_OPTIMIZATION_LEVEL=-O GCC_OPTIMIZATION_LEVEL=s SWIFT_COMPILATION_MODE=wholemodule); shift ;;
+        -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option $1" >&2; exit 2 ;;
     esac
 done
@@ -70,21 +71,31 @@ fi
 A11Y_SOURCE=0
 python3 "$REPO/Scripts/check-accessibility.py" >&2 || A11Y_SOURCE=1
 
+# The generated photos need Pillow, which not every Python on the Mac has: the first that has it.
+pillow_python() {
+    local p
+    for p in python3 python3.14 python3.13 python3.12; do
+        command -v "$p" >/dev/null && "$p" -c 'import PIL' 2>/dev/null && { echo "$p"; return 0; }
+    done
+    echo "Generating test photos needs Pillow, and none of python3, python3.14, python3.13 or python3.12 has it (install it with: python3 -m pip install Pillow)" >&2
+    return 1
+}
+
 # 2. Fixtures, made only when a script needs one.
 fixture() {
     case "$1" in
         sample)
-            local dir="$SAMPLE"
-            [ -d "$dir" ] || python3 "$REPO/Scripts/make_sample_shoot.py" "$dir" >&2
+            local dir="$SAMPLE" py
+            if [ ! -d "$dir" ]; then py="$(pillow_python)" && "$py" "$REPO/Scripts/make_sample_shoot.py" "$dir" >&2 || return 1; fi
             echo "$dir" ;;
         large)
-            local dir="${CULLA_LARGE_PHOTOS:-$FIXTURES/large-photos}"
-            if [ ! -d "$dir" ]; then echo "Generating $dir" >&2; python3 "$REPO/Scripts/make_large_photos.py" "$dir" >&2; fi
+            local dir="${CULLA_LARGE_PHOTOS:-$FIXTURES/large-photos}" py
+            if [ ! -d "$dir" ]; then echo "Generating $dir" >&2; py="$(pillow_python)" && "$py" "$REPO/Scripts/make_large_photos.py" "$dir" >&2 || return 1; fi
             echo "$dir" ;;
         2000|5000|10000)
             local var="CULLA_SHOOT_$1"
-            local dir="${!var:-$FIXTURES/shoot-$1}"
-            if [ ! -d "$dir" ]; then echo "Generating $dir (this takes a while)" >&2; python3 "$REPO/Scripts/make_sample_shoot.py" "$dir" --count "$1" >&2; fi
+            local dir="${!var:-$FIXTURES/shoot-$1}" py
+            if [ ! -d "$dir" ]; then echo "Generating $dir (this takes a while)" >&2; py="$(pillow_python)" && "$py" "$REPO/Scripts/make_sample_shoot.py" "$dir" --count "$1" >&2 || return 1; fi
             echo "$dir" ;;
         *) echo "Unknown shoot $1" >&2; return 1 ;;
     esac

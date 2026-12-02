@@ -1,0 +1,1 @@
+Culla finds the blinks, the blur and the lookalikes in a shoot, on your Mac. You decide, one key at a time.

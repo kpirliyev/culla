@@ -19,8 +19,8 @@ is a regular expression matched against the whole string. With `--json` the resu
 list of {"text", "where"}. Exit status 1 when anything is left in English, 0 otherwise.
 
 The runs' folders are printed by `Scripts/ui-run.sh`, under
-~/Library/Containers/com.kpirliyev.Culla/Data/tmp/CullaAutomation/runs/. Python 3 standard
-library only.
+~/Library/Containers/com.kpirliyev.Culla.automation/Data/tmp/CullaAutomation/runs/. Python 3
+standard library only.
 """
 
 from __future__ import annotations

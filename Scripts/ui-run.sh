@@ -1,6 +1,7 @@
 #!/bin/bash
-# Builds the Debug app, copies a test shoot into the app's sandbox container, runs a UI
-# automation script in the background and prints the folder holding its snapshots and dumps.
+# Builds the Debug app as com.kpirliyev.Culla.automation, copies a test shoot into that app's
+# sandbox container, runs a UI automation script in the background and prints the folder holding
+# its snapshots and dumps. The real app's container (com.kpirliyev.Culla) is never touched.
 #
 # Usage: Scripts/ui-run.sh <script.json> [options]
 #   --shoot <folder>   the shoot to copy in (default: the generated 35-photo sample)
@@ -8,17 +9,18 @@
 #                      (to test files added or removed between runs)
 #   --reset            delete the automation database, thumbnails and settings first
 #                      (first-launch behaviour); by default they are kept, to test reopening
-#   --no-build         skip xcodebuild
+#   --no-build         skip xcodebuild (the app must have been built by this script or ui-all.sh)
 #   --timeout <s>      give up after this many seconds (default 300)
 #   --store            build and run the Debug App Store variant (no update check), into a
 #                      DerivedData folder of its own: the DerivedData folder with -store added
 #
-# Environment: CULLA_DERIVED_DATA overrides the DerivedData folder.
+# Environment: CULLA_DERIVED_DATA overrides the DerivedData folder (default: build/ui/DerivedData
+# in the repository).
 # Exit status: 0 when every step passed, 1 when a step failed, 2 when the build failed,
 # 124 on timeout. See Scripts/README.md for the script format.
 set -euo pipefail
 
-usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 SCRIPT=""
 SHOOT=""
@@ -44,19 +46,33 @@ done
 [ -f "$SCRIPT" ] || { echo "No such script: $SCRIPT" >&2; exit 2; }
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DERIVED="${CULLA_DERIVED_DATA:-/private/tmp/claude-501/-Users-kpirliyev--claude-spares-spare-GbpzHL/8f631fd4-fb21-48e3-9a6a-52261335d745/scratchpad/DerivedData-ui}"
-# The store variant is the Debug configuration with CULLA_DISTRIBUTION=appStore, a setting only
-# the app target reads (APP_STORE and the store entitlements follow from it; the package targets
+DERIVED="${CULLA_DERIVED_DATA:-$REPO/build/ui/DerivedData}"
+# The app is built as com.kpirliyev.Culla.automation (CULLA_BUNDLE_SUFFIX, a setting only the app
+# target reads), so it has a sandbox container of its own: macOS protects the real app's
+# container from other programs once a signed copy of Culla is installed.
+# The store variant is the Debug configuration with CULLA_DISTRIBUTION=appStore, also read by the
+# app target only (APP_STORE and the store entitlements follow from it; the package targets
 # build as in any Debug build). The sample shoot stays in $DERIVED for both.
+BUNDLE_ID="com.kpirliyev.Culla.automation"
 BUILD_DERIVED="$DERIVED"
-BUILD_ARGS=()
+BUILD_ARGS=(CULLA_BUNDLE_SUFFIX=.automation)
 if [ "$STORE" -eq 1 ]; then
     BUILD_DERIVED="$DERIVED-store"
-    BUILD_ARGS=(CULLA_DISTRIBUTION=appStore)
+    BUILD_ARGS+=(CULLA_DISTRIBUTION=appStore)
 fi
 APP="$BUILD_DERIVED/Build/Products/Debug/Culla.app"
-CONTAINER="$HOME/Library/Containers/com.kpirliyev.Culla/Data"
+CONTAINER="$HOME/Library/Containers/$BUNDLE_ID/Data"
 AUTO="$CONTAINER/tmp/CullaAutomation"
+
+# The generated photos need Pillow, which not every Python on the Mac has: the first that has it.
+pillow_python() {
+    local p
+    for p in python3 python3.14 python3.13 python3.12; do
+        command -v "$p" >/dev/null && "$p" -c 'import PIL' 2>/dev/null && { echo "$p"; return 0; }
+    done
+    echo "Generating test photos needs Pillow, and none of python3, python3.14, python3.13 or python3.12 has it (install it with: python3 -m pip install Pillow)" >&2
+    return 1
+}
 
 # 1. Build.
 if [ "$BUILD" -eq 1 ]; then
@@ -70,13 +86,20 @@ if [ "$BUILD" -eq 1 ]; then
     fi
 fi
 [ -x "$APP/Contents/MacOS/Culla" ] || { echo "No app at $APP; build first" >&2; exit 2; }
+# An app built before the harness used its own identifier would run in the real app's container.
+APP_ID="$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist" 2>/dev/null || true)"
+if [ "$APP_ID" != "$BUNDLE_ID" ]; then
+    echo "The app at $APP is ${APP_ID:-without a bundle identifier}, not $BUNDLE_ID; run without --no-build to rebuild it" >&2
+    exit 2
+fi
 
 # 2. The shoot, copied into the container where the sandboxed app can read it without a panel.
 if [ -z "$SHOOT" ]; then
     SHOOT="$DERIVED/CullaSampleShoot"
     if [ ! -d "$SHOOT" ]; then
         echo "Generating the sample shoot in $SHOOT" >&2
-        python3 "$REPO/Scripts/make_sample_shoot.py" "$SHOOT" >&2
+        PYTHON="$(pillow_python)" || exit 2
+        "$PYTHON" "$REPO/Scripts/make_sample_shoot.py" "$SHOOT" >&2
     fi
 fi
 [ -d "$SHOOT" ] || { echo "No such shoot folder: $SHOOT" >&2; exit 2; }

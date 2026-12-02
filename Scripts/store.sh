@@ -19,7 +19,8 @@
 #   --profile <name>   the Mac App Store provisioning profile (default: Culla Mac App Store)
 #
 # Exit status: 0 on success, 1 when a check failed, 2 when a tool, the build or App Store
-# Connect failed, 3 on a bad option or a missing identity, profile or API key.
+# Connect failed, 3 on a bad option, a missing identity, profile or API key, or another run
+# building into the same output folder.
 # On success the last line names the package (or, for --rehearse, the app).
 set -euo pipefail
 
@@ -287,13 +288,44 @@ check_app() {
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
+# --- One run per output folder ---------------------------------------------------------------------
+# Two runs into one folder would share its DerivedData, logs, archive and export. The lock is a
+# directory (mkdir is atomic) holding the owner's process id; it goes when this run ends, however
+# it ends. A lock whose process is gone, or is no longer this script, is taken over.
+LOCK="$OUT/.store.lock"
+LOCKED=0
+release_lock() { if [ "$LOCKED" -eq 1 ]; then rm -rf "$LOCK"; fi; }
+trap release_lock EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+lock_owner() { cat "$LOCK/pid" 2>/dev/null || true; }
+tries=0
+until mkdir "$LOCK" 2>/dev/null; do
+    # Not there, yet mkdir failed: the folder is not writable. Say why rather than loop.
+    [ -d "$LOCK" ] || { mkdir "$LOCK" && break; fail 2 "could not make the lock $LOCK"; }
+    OWNER="$(lock_owner)"
+    if [ -z "$OWNER" ] && [ "$tries" -lt 3 ]; then
+        # The other run may have made the lock a moment ago and not yet written its id.
+        tries=$((tries + 1)); sleep 1; continue
+    fi
+    if [ -n "$OWNER" ] && ps -p "$OWNER" -o command= 2>/dev/null | grep -qF "$(basename "$0")"; then
+        fail 3 "another $(basename "$0") (process $OWNER) is building into $OUT; wait for it to end or pass --out <folder>"
+    fi
+    # Stale: remove it only if it still names the same dead owner, then try again.
+    [ "$(lock_owner)" = "$OWNER" ] && rm -rf "$LOCK"
+    tries=0
+done
+LOCKED=1
+echo "$$" >"$LOCK/pid"
+
 # --- Rehearsal: an ad hoc build of the AppStore configuration ------------------------------------
 if [ "$MODE" = "rehearse" ]; then
     say "Building the AppStore configuration (ad hoc signed) into $OUT/DerivedData…"
     xcodebuild -project "$REPO/Culla.xcodeproj" -scheme Culla -configuration AppStore \
         -destination 'generic/platform=macOS' -derivedDataPath "$OUT/DerivedData" build \
         >"$OUT/build.log" 2>&1 \
-        || { grep -E "error:" "$OUT/build.log" | head -20 >&2; fail 2 "the build failed; log: $OUT/build.log"; }
+        || { LC_ALL=C grep -a -E "error:" "$OUT/build.log" | head -20 >&2; fail 2 "the build failed; log: $OUT/build.log"; }
     APP="$OUT/DerivedData/Build/Products/AppStore/Culla.app"
     [ -d "$APP" ] || fail 2 "the build made no Culla.app; log: $OUT/build.log"
     check_app "$APP" 0
@@ -315,7 +347,7 @@ xcodebuild -project "$REPO/Culla.xcodeproj" -scheme Culla -configuration AppStor
     -archivePath "$ARCHIVE" archive \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$APP_IDENTITY_LABEL" DEVELOPMENT_TEAM="$TEAM" CULLA_PROFILE="$PROFILE" \
     >"$OUT/archive.log" 2>&1 \
-    || { grep -E "error:" "$OUT/archive.log" | head -20 >&2; fail 2 "the archive failed; log: $OUT/archive.log"; }
+    || { LC_ALL=C grep -a -E "error:" "$OUT/archive.log" | head -20 >&2; fail 2 "the archive failed; log: $OUT/archive.log"; }
 
 # destination export: the package is written here and nothing is sent; --upload sends it below.
 cat >"$OUT/ExportOptions.plist" <<PLIST
@@ -340,7 +372,7 @@ plutil -lint "$OUT/ExportOptions.plist" >/dev/null || fail 2 "the export options
 say "Exporting for App Store Connect…"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$OUT/ExportOptions.plist" -exportPath "$EXPORT" \
     >"$OUT/export.log" 2>&1 \
-    || { grep -E "error" "$OUT/export.log" | head -20 >&2; fail 2 "the export failed; log: $OUT/export.log"; }
+    || { LC_ALL=C grep -a -E "error" "$OUT/export.log" | head -20 >&2; fail 2 "the export failed; log: $OUT/export.log"; }
 PKG="$(find "$EXPORT" -maxdepth 1 -name '*.pkg' | head -1)"
 [ -n "$PKG" ] || fail 2 "the export made no installer package; log: $OUT/export.log"
 

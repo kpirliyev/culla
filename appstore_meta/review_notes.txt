@@ -1,0 +1,7 @@
+Culla needs no account and no sign-in, and this build makes no network connection.
+
+To try it: open any folder of photos (JPEG, HEIC or RAW). Culla analyses the photos on the Mac and lists what it found in the sidebar: duplicates, similar stacks, closed eyes, blurry and badly exposed frames. P keeps a photo and X rejects it.
+
+Nothing is written into the folder until Review and Apply is chosen. Applying moves the rejected photos into a "_Rejected" folder inside the opened folder; nothing is deleted, and the apply can be undone.
+
+Why the app asks for a whole folder: it reads every photo in the folder the person opens, and on Apply it moves the rejected ones into a subfolder of that same folder. It touches no other location.

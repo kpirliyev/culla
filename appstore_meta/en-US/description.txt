@@ -1,0 +1,32 @@
+Culla helps you pick the keepers from a shoot.
+
+Open a folder of photos and Culla sorts it into piles: duplicates, similar stacks, closed eyes, blurry frames and badly exposed ones. You go through them from the keyboard: P to keep, X to reject. Culla suggests, you decide, and every flag shows why.
+
+WHAT CULLA FINDS
+• Closed eyes. Culla shows its evidence on the photo: it zooms in on the face, draws a box around it and says how sure it is.
+• Blur, measured on the subject of the photo.
+• Similar stacks: frames taken close together that look alike, with a best pick starred and the faces of each frame side by side.
+• Duplicates: exact copies of a file.
+• Exposure problems and lens smudges.
+
+FROM THE KEYBOARD
+• One key per decision.
+• Start while Culla is still looking.
+• Every key can be changed.
+
+YOUR PHOTOS STAY YOURS
+• Nothing moves until you apply.
+• Rejects go to a “_Rejected” folder inside the shoot. Nothing is deleted, and Apply can be undone.
+• Culla never changes an image file.
+
+ON YOUR MAC ONLY
+• Everything Culla finds comes from Apple’s own frameworks: Vision, Core Image and ImageIO. There are no third-party models and there is nothing to download.
+• No account, no ads, no tracking.
+• This app makes no network connection. Your photos never leave your Mac.
+
+GOOD TO KNOW
+• Check what Culla flags before you apply. Every detection threshold can be adjusted in Settings.
+• Culla reads JPEG, HEIC and the RAW formats macOS itself can read.
+• In English, Russian and Turkmen.
+
+Culla is free and open source under the MIT licence. The code is on GitHub, where you can also report a bug or suggest a feature: github.com/kpirliyev/culla

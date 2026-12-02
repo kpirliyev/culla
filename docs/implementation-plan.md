@@ -409,7 +409,7 @@ Goal: a person running an older Culla hears that a newer one exists, without the
 - [x] The app: the automatic check at most once a day, the line on the welcome view with Download, Release Notes and Skip This Version, Culla ▸ Check for Updates… with its four answers, and the Updates section in Settings ▸ General.
 - [x] Text in English, Russian and Turkmen: 22 entries.
 - [x] Interface scripts with canned outcomes (`Scripts/ui/69` to `71`, and the update screens in the three language walks); under automation the app never touches the network.
-- [ ] Run those scripts through `Scripts/ui-run.sh`. On 2026-11-24 they passed only against an unsandboxed Debug copy with a four-photo shoot, because the session that built them was refused access to the app's container by macOS and had no Pillow for the sample shoot. The Russian and Turkmen walks stopped after the update screens for want of the 35-photo sample.
+- [x] Run those scripts through `Scripts/ui-run.sh`. On 2026-11-24 they passed only against an unsandboxed Debug copy with a four-photo shoot, because the session that built them was refused access to the app's container by macOS and had no Pillow for the sample shoot. On 2026-12-02, with the harness in a container of its own (M9), 69 to 71 and the three language walks passed in the sandboxed build with the 35-photo sample.
 - [x] The fourth entitlement, `com.apple.security.network.client`, and the release scripts' checks for exactly four. `otool` still shows no network framework linked (URLSession comes with Foundation), so `release.sh` also refuses network code in the sources outside `CullaUpdates`.
 - [x] The site: `update.json` written from `release.json` at build, tests for it, and the wording about the network corrected in three languages. Neither the nginx configuration nor `count.py` changed, so the server needs no root step.
 - [x] The docs: architecture, design, user flows, README, contributing, the release guide and the landing page plan.
@@ -432,17 +432,22 @@ Goal: the same Culla on the Mac App Store, beside the disk image. The store upda
 - [x] `Scripts/store.sh`: `--rehearse` (no account), `--preflight`, the signed package, and `--upload`, the only form that contacts Apple.
 - [x] One target, not two (decided on 2026-11-24): `CullaUpdates` stays linked in the store build, unused and unable to connect. A second target without it would be two sets of settings to keep in step.
 - [x] The interface script `Scripts/ui/72-store-no-update-check.json` and `Scripts/ui-run.sh --store`; `expectFailure` on any step, the dump's `distribution` and `shownViews`.
-- [ ] Run script 72, and scripts 69 to 71 again, since the update views moved into `Culla/Updates/UpdateViews.swift`. Not run on 2026-11-24: macOS refused the session access to the app's container, as in M8.
-- [ ] One-time setup: the Apple Distribution and Mac Installer Distribution certificates, the App ID, the profile `Culla Mac App Store` and the app record (owner; `Scripts/store.md`, "One-time setup").
-- [ ] `Scripts/store.sh --preflight` passes, then `Scripts/store.sh` makes the signed package. This path has never run; `Scripts/store.md` lists what is not known until it does.
+- [x] Run script 72, and scripts 69 to 71 again, since the update views moved into `Culla/Updates/UpdateViews.swift`. Refused on 2026-11-24 (macOS protects the real app's container); passed on 2026-12-02, after the harness got a container of its own (below).
+- [x] The harness builds the app as `com.kpirliyev.Culla.automation` (`CULLA_BUNDLE_SUFFIX`), so it works in a container of its own and needs no access to the real one (`Scripts/README.md`, "A container of its own"). `Scripts/ui-all.sh` on 2026-12-02: 68 scripts passed; `59-performance-10000` died when macOS purged the container's `tmp` on a disk 97 % full, and `60` was skipped after it. Run those two again with space to spare.
+- [x] `Scripts/site-shots.sh --store` and the screenshots in `appstore_meta/screenshots/`: four per language, English and Russian, 2560 × 1600.
+- [x] A bug found by the store screenshots and present in 1.0: moving the loupe to a photo of another pixel size could leave the view at the previous photo's spot, or at its zoom, instead of on the evidence or at fit (`LoupeImageView.setPixelSize` reported the clip view's own correction as the person panning). Fixed on 2026-12-02; `Scripts/ui/16-evidence-loupe.json` fails without the fix. Nothing was decided wrongly by it; pressing Z twice put the view right.
+- [ ] Decide how the fix ships (owner): the published disk image is 1.0 (build 2) without it, and the signed store package of the same day was built before it. Build it again before uploading.
+- [x] One-time setup: the Apple Distribution and Mac Installer Distribution certificates, the App ID and the profile `Culla Mac App Store`, made by the owner on 2026-12-02 (`Scripts/store.md`, "One-time setup").
+- [ ] The app record in App Store Connect (owner).
+- [x] `Scripts/store.sh --preflight` passes, then `Scripts/store.sh` makes the signed package. First run on 2026-12-02 for 1.0 (build 2): every check passed and the script needed no change. `--upload` has still never run.
 - [x] A privacy policy address: `https://cullaapp.com/en/privacy/` (also `/ru/privacy/` and `/tk/privacy/`). The page was added to the site's source on 2026-11-24 and deployed on 2026-12-02 at the owner's request; the three addresses answer.
-- [ ] The listing: name (is "Culla" free on the store?), description in English and Russian, screenshots from the sample shoot, the privacy answers, the age rating, and the EU trader declaration (owner).
+- [ ] The listing: name (is "Culla" free on the store?), description in English and Russian, screenshots, the privacy answers, the age rating, and the EU trader declaration (owner). The text and the eight screenshots are ready in `appstore_meta/`.
 - [ ] Upload, submit for review, answer what the review asks (owner).
 - [ ] After approval: say on the site that Culla is also on the Mac App Store, and check that a Mac moving from the disk image to the store copy keeps its settings and sessions.
 
 Checked on 2026-11-24: the package's 152 tests pass; the Debug, Release and AppStore configurations build; the Release app still has the four entitlements and the update check, and `Scripts/make-dmg.sh --build` and `Scripts/release.sh --preflight` pass; `Scripts/store.sh --rehearse` passes every check (three entitlements, none of the app's update code in the binary); `Scripts/store.sh --preflight` stops with status 3 and names the two missing certificates and the missing profile; the translation check passes with no text added.
 
-**Gate.** Not passed: it waits for the owner's setup, the first signed package and Apple's review.
+**Gate.** Not passed: it waits for the listing, the upload and Apple's review.
 
 ## Testing
 
@@ -484,4 +489,4 @@ Nothing blocks the start of M0. The open items are needed at the milestone each 
 - [ ] The cameras or phones you shoot with, so their RAW formats are tested.
 - [x] The editor you hand off to: Photomator. Whether it reads Culla's sidecars (stars, the reject mark, the colour label) is to be checked in the application as part of M4's gate.
 - [x] An Apple Developer account for signing and notarization. In place since 2026-11-21; the bundle identifier stays `com.kpirliyev.Culla`.
-- [ ] For the Mac App Store (M9): the two store certificates, the provisioning profile and the app record; the listing's text and screenshots, with `https://cullaapp.com/en/privacy/` as its privacy policy address; and your decision on the EU trader declaration, which decides whether contact details are shown on the store page. `Scripts/store.md` has the steps.
+- [ ] For the Mac App Store (M9): the app record (the two store certificates and the provisioning profile were made on 2026-12-02); the listing, whose text and screenshots are drafted in `appstore_meta/`, with `https://cullaapp.com/en/privacy/` as its privacy policy address; and your decision on the EU trader declaration, which decides whether contact details are shown on the store page. `Scripts/store.md` has the steps.

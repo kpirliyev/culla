@@ -1,11 +1,17 @@
 #!/bin/bash
 # Makes the landing page's screenshots from the app: the five slots in English, Russian and
 # Turkmen, written to site/public/shots/<slot>.<lang>.png (fifteen files, replaced on every run).
+# With --store, the Mac App Store listing's screenshots instead (see --store below).
 #
-# Usage: Scripts/site-shots.sh [shoot folder] [--no-build] [--out <folder>] [--evidence <file name>] [--stack-gap <s>]
+# Usage: Scripts/site-shots.sh [shoot folder] [--store] [--no-build] [--out <folder>] [--evidence <file name>] [--stack-gap <s>]
 #   shoot folder   the photos to show (default: culla-demo-shoot/photos)
-#   --no-build     use the Debug app already built
-#   --out <folder> write the PNGs there instead of site/public/shots
+#   --store        the Mac App Store screenshots, from the App Store variant (ui-run.sh --store):
+#                  01-stack-review, 02-all-photos, 03-eyes-closed and 04-decide in English and
+#                  Russian, each the whole 1280 × 800-point window at 2560 × 1600 pixels without an
+#                  alpha channel, written to appstore_meta/screenshots/{en-US,ru}/ (files of the
+#                  same name replaced, others left alone)
+#   --no-build     use the Debug app already built (with --store, the store variant already built)
+#   --out <folder> write the PNGs there instead of site/public/shots (or appstore_meta/screenshots)
 #   --evidence <file name>
 #                  the Eyes Closed photo to show in vision-evidence (its original name), when
 #                  the one chosen by state is a photo Culla flagged wrongly (its eyes are open)
@@ -24,25 +30,38 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SHOOT=""
-SHOTS="$REPO/site/public/shots"
+SHOTS=""
 EVIDENCE=()
 # The demo photos are published frames taken minutes apart, so the screenshots are taken with
 # the stack time gap set to 300 s, as the open shoot's own tuning (the tuning panel's way). The
 # app's default (10 s) and every other threshold are unchanged.
 STACK_GAP=300
 BUILD=1
+STORE=0
 while [ $# -gt 0 ]; do
     case "$1" in
+        --store) STORE=1; shift ;;
         --no-build) BUILD=0; shift ;;
         --out) SHOTS="$2"; shift 2 ;;
         --evidence) EVIDENCE=("$2"); shift 2 ;;
         --stack-gap) STACK_GAP="$2"; shift 2 ;;
-        -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) echo "Unknown option $1" >&2; exit 2 ;;
         *) if [ -z "$SHOOT" ]; then SHOOT="$1"; shift; else echo "Unexpected $1" >&2; exit 2; fi ;;
     esac
 done
 SHOOT="${SHOOT:-$REPO/culla-demo-shoot/photos}"
+# The site's slots in three languages, or the store's four screenshots in the two languages App
+# Store Connect has, taken from the App Store variant. The store variant builds into a DerivedData
+# folder of its own, so the first run without --no-build builds it and the later ones reuse it.
+LANGUAGES=(en ru tk)
+STORE_ARGS=()
+if [ "$STORE" -eq 1 ]; then
+    LANGUAGES=(en ru)
+    STORE_ARGS=(--store)
+    SHOTS="${SHOTS:-$REPO/appstore_meta/screenshots}"
+fi
+SHOTS="${SHOTS:-$REPO/site/public/shots}"
 
 WORK="${TMPDIR:-/tmp}/culla-site-shots"
 STAGE="$WORK/Portraits"
@@ -76,17 +95,29 @@ except Exception: pass' "$out" 2>&1 >&2 || true
 # 3. What Culla finds in the shoot, to choose what each slot shows.
 echo "Analysing the shoot…" >&2
 python3 "$REPO/Scripts/site-shots.py" probe "$STACK_GAP" "$WORK/site-shots-probe.json"
-PROBE="$(run "$WORK/site-shots-probe.json" ${NO_BUILD[@]+"${NO_BUILD[@]}"})"
+PROBE="$(run "$WORK/site-shots-probe.json" ${NO_BUILD[@]+"${NO_BUILD[@]}"} ${STORE_ARGS[@]+"${STORE_ARGS[@]}"})"
 
 # 4. The capture, once per language.
 mkdir -p "$SHOTS"
-for LANG_CODE in en ru tk; do
+WRITTEN=()
+for LANG_CODE in "${LANGUAGES[@]}"; do
     SCRIPT="$WORK/site-shots-$LANG_CODE.json"
-    python3 "$REPO/Scripts/site-shots.py" script "$PROBE/probe.json" "$LANG_CODE" "$SCRIPT" "$STACK_GAP" "$WORK/names.json" ${EVIDENCE[@]+"${EVIDENCE[@]}"}
+    python3 "$REPO/Scripts/site-shots.py" script "$PROBE/probe.json" "$LANG_CODE" "$SCRIPT" "$STACK_GAP" "$WORK/names.json" ${EVIDENCE[@]+"${EVIDENCE[@]}"} ${STORE_ARGS[@]+"${STORE_ARGS[@]}"}
     echo "Capturing in ${LANG_CODE}…" >&2
-    OUT="$(run "$SCRIPT" --no-build --keep-shoot)"
-    python3 "$REPO/Scripts/site-shots.py" finish "$OUT" "$LANG_CODE" "$SHOTS" >/dev/null
+    OUT="$(run "$SCRIPT" --no-build --keep-shoot ${STORE_ARGS[@]+"${STORE_ARGS[@]}"})"
+    if [ "$STORE" -eq 1 ]; then
+        # The store's folders may hold other files, so only what was written is listed.
+        FILES="$(python3 "$REPO/Scripts/site-shots.py" finish "$OUT" "$LANG_CODE" "$SHOTS" --store)"
+        while IFS= read -r FILE; do WRITTEN+=("$FILE"); done <<< "$FILES"
+    else
+        python3 "$REPO/Scripts/site-shots.py" finish "$OUT" "$LANG_CODE" "$SHOTS" >/dev/null
+    fi
 done
 
+if [ "$STORE" -eq 1 ]; then
+    echo "Wrote ${#WRITTEN[@]} screenshots to $SHOTS:" >&2
+    printf '%s\n' "${WRITTEN[@]}"
+    exit 0
+fi
 echo "Wrote 15 screenshots to $SHOTS:" >&2
 ls -1 "$SHOTS"/*.png

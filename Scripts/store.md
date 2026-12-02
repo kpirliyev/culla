@@ -2,7 +2,7 @@
 
 The steps that turn the source into a package App Store Connect accepts. `Scripts/store.sh` builds, checks and (only when asked) uploads it. The disk image for download from `cullaapp.com` is a separate thing and stays as it is: `Scripts/release.sh` and `Scripts/release.md`.
 
-**Where this stands (2026-11-24).** The store variant builds and passes every check of `Scripts/store.sh --rehearse`. The signed path has never been run: the keychain holds no App Store certificates yet, so everything from "One-time setup" on is still to do and is the owner's. The list at the end says what has not been verified.
+**Where this stands (2026-12-02).** The owner made the two certificates and the profile, `Scripts/store.sh --preflight` passes, and `Scripts/store.sh` made the signed package of 1.0 (build 2) on its first run: every check passed and nothing in the script needed changing. Nothing has been uploaded. **That package is older than a fix made the same evening** (the loupe's zoom landing beside the evidence, `docs/implementation-plan.md`, M9), so run `Scripts/store.sh` again before uploading, once the owner has decided which version and build number the fixed app carries. Still to do, all the owner's: the app record if it is not there yet, the listing (its text and screenshots are in `appstore_meta/`), the upload and the submission. The list at the end says what has not been verified.
 
 ## The short way
 
@@ -23,6 +23,8 @@ Scripts/store.sh
 ```
 
 Archives, exports the signed installer package, checks the app inside it and prints the package's path. It does not contact App Store Connect.
+
+Only one run at a time builds into an output folder: a second `store.sh` started while the first is still running stops at once with exit 3 and names the first one's process. Two runs that overlapped in `build/store` on 2026-12-02 made one of them fail, which is why.
 
 ```bash
 ASC_KEY_PATH=<AuthKey_….p8> ASC_KEY_ID=<key id> ASC_ISSUER_ID=<issuer id> Scripts/store.sh --upload
@@ -72,11 +74,13 @@ Then `Scripts/store.sh --preflight` must pass.
 
 Filled in by the owner in App Store Connect. The wording rules of `docs/landing-page-plan.md` hold here too: free and open source under the MIT licence, no performance claims, sidecars labelled Beta.
 
+The text to paste and the screenshots to upload are in `appstore_meta/`, one folder per store language (`en-US`, `ru`) and one file per field; its README lists the fields, their limits and how the screenshots are made.
+
 | Field | Note |
 | --- | --- |
 | Name, subtitle | 30 characters each |
 | Description, keywords | 4,000 and 100 characters; in English and Russian. App Store Connect has no Turkmen as far as known, so the listing has two languages while the app ships three; check the language list |
-| Screenshots | At least one, 16:10: 1280×800, 1440×900, 2560×1600 or 2880×1800. Made from the generated sample shoot, never from the owner's photos |
+| Screenshots | At least one, 16:10: 1280×800, 1440×900, 2560×1600 or 2880×1800, without an alpha channel. `Scripts/site-shots.sh --store` makes four per language at 2560×1600 from the demo shoot the site's screenshots use (`culla-demo-shoot/`, public-domain photos), never from the owner's photos, and writes them to `appstore_meta/screenshots/` |
 | Category | Photography |
 | Price | Free |
 | Support URL | `https://github.com/kpirliyev/culla/issues` |
@@ -101,6 +105,5 @@ Two things a reviewer may question: the "Beta" label on sidecars (the guidelines
 
 ## Not verified yet
 
-- **The signed path of `store.sh`**: the archive with the Apple Distribution identity, the export, the package's signature, the entitlements of a signed build and the upload. It is written from what Xcode 27.1's `xcodebuild -help` and `xcrun altool --help` (27.0.5) document: export method `app-store-connect` (`app-store` is deprecated), `destination` `export`, `manageAppVersionAndBuildNumber` off so Xcode leaves the build number alone, and `altool --validate-app` / `--upload-package` with `--api-key`, `--api-issuer` and `--p8-file-path`. Whether altool accepts `--p8-file-path` together with `--api-key`, and whether a manual-signing export stays offline, are not known until the first run.
-- **The interface scripts.** `Scripts/ui/72-store-no-update-check.json` (run with `Scripts/ui-run.sh … --store --reset`) asserts that the store variant shows no update check. It has not been run, and scripts 69 to 71 have not been run since the update views moved into `Culla/Updates/UpdateViews.swift`: macOS refused the session that built this access to the app's container. What is verified instead is the binary: the store build holds no `UpdateChecker`, no menu item and no Updates section.
+- **The upload.** `store.sh --upload` has never run. It is written from what `xcrun altool --help` (27.0.5) documents: `--validate-app` and `--upload-package` with `--api-key`, `--api-issuer` and `--p8-file-path`. Whether altool accepts `--p8-file-path` together with `--api-key` is not known until the first upload. The rest of the signed path ran on 2026-12-02: the archive with the Apple Distribution identity, the export (method `app-store-connect`, `destination` `export`, `manageAppVersionAndBuildNumber` off), the package signed with the installer identity, and in the app inside it exactly the three entitlements with the App ID and the team, the embedded profile and a signature that verifies. The export's logs name no Apple service, which suggests it stayed offline but does not prove it.
 - **Moving from the disk image to the store copy on one Mac.** Both use the container of `com.kpirliyev.Culla`, so settings and sessions should carry over, since both are signed by the same team. Check it once with the first store build.
