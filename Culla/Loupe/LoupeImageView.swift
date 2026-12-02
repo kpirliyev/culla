@@ -94,7 +94,12 @@ final class LoupeImageView: NSScrollView {
         let size = CGSize(width: max(1, size.width.rounded()), height: max(1, size.height.rounded()))
         if size != pixelSize {
             pixelSize = size
+            // The clip view keeps its bounds inside the new document, which can move them: that
+            // is not the person panning, and reporting it would replace the zoom being applied
+            // (another photo's evidence) with the old photo's spot.
+            isApplying = true
             document.frame = CGRect(origin: .zero, size: size)
+            isApplying = false
         }
         apply(zoom)
     }

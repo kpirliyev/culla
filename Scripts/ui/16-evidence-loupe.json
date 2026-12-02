@@ -47,6 +47,26 @@
     {"group": "unreviewed"},
     {"wait": "idle"},
     {"expect": {"viewMode": "loupe", "loupe.isFit": true}},
+
+    {"log": "Stepping at 100% to a smaller photo lands on its own evidence, not on the previous photo's spot pushed inside it (the clip view moving its bounds into the new photo was taken for the person panning). A narrow window, so the 1500 × 1000 photo is larger than the view at 100%."},
+    {"windowSize": [900, 640]},
+    {"sleep": 0.3},
+    {"injectScores": {
+      "horizon_4.jpg": {"faces": [{"box": [0.80, 0.75, 0.12, 0.18], "eyes": [0.05, 0.05]}], "sharpness": 50},
+      "horizon_4_small.jpg": {"faces": [{"box": [0.10, 0.10, 0.12, 0.18], "eyes": [0.05, 0.05]}], "sharpness": 50}
+    }},
+    {"group": "eyesClosed"},
+    {"wait": "idle"},
+    {"click": "horizon_4.jpg", "in": "filmstrip"},
+    {"wait": "idle"},
+    {"dump": "05-large-photo", "photos": false},
+    {"expect": {"focus": "horizon_4.jpg", "loupe.zoomPercent": 100, "loupe.targetedFace": 0, "loupe.pixelSize": [3000, 2000]}},
+    {"click": "horizon_4_small.jpg", "in": "filmstrip"},
+    {"wait": "idle"},
+    {"snapshot": "05-smaller-photo-own-evidence"},
+    {"dump": "05-smaller-photo", "photos": false},
+    {"expect": {"focus": "horizon_4_small.jpg", "loupe.zoomPercent": 100, "loupe.targetedFace": 0, "loupe.pixelSize": [1500, 1000]}},
+    {"expect": {"loupe.visibleCentre": [0.453, 0.396]}, "tolerance": 0.003},
     {"quit": true}
   ]
 }
