@@ -80,7 +80,7 @@ Filled in by the owner in App Store Connect. The wording rules of `docs/landing-
 | Category | Photography |
 | Price | Free |
 | Support URL | `https://github.com/kpirliyev/culla/issues` |
-| Privacy policy URL | `https://cullaapp.com/en/privacy/` (Russian: `https://cullaapp.com/ru/privacy/`; Turkmen: `https://cullaapp.com/tk/privacy/`). The page is in the site's source since 2026-11-24 (`site/pages/privacy.vue`, `docs/landing-page-plan.md`, "The privacy page"); **it must be deployed before submitting**, and the address checked in a browser |
+| Privacy policy URL | `https://cullaapp.com/en/privacy/` (Russian: `https://cullaapp.com/ru/privacy/`; Turkmen: `https://cullaapp.com/tk/privacy/`). The page is live since 2026-12-02 (`site/pages/privacy.vue`, `docs/landing-page-plan.md`, "The privacy page"). After any change to its text, deploy the site before submitting |
 | App privacy | "Data Not Collected" is true for the store variant: it makes no connection |
 | Age rating | The questionnaire; nothing in Culla raises it |
 | Copyright | As in the app's Info.plist |

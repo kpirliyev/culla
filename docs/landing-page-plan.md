@@ -1,6 +1,6 @@
 # Culla — Landing Page Plan
 
-Last updated: 2026-11-24
+Last updated: 2026-12-02
 
 A plan for the public website of Culla, `https://cullaapp.com`. The site is in `site/`; its README says how to build and deploy it. The page has one job: a photographer who lands on it understands in five seconds that Culla is free and open source, that it runs on their Mac's own hardware, and that culling happens from the keyboard, and can download it without scrolling.
 
@@ -274,7 +274,7 @@ If a need appears that these cannot meet, it would be one small Go service behin
 | L4 Demo | The keyboard demo | Works with keys and touch; still usable with Reduce Motion | Built; keys checked in a browser, touch not tried on a real phone |
 | L5 Server | nginx configuration, certificate, crontab renewal, the deploy script and the counting, tried on the server | `https://cullaapp.com` answers with a valid certificate, `certbot renew --dry-run` passes, a second deploy replaces the first cleanly, `/download` leads to the disk image on GitHub, and the day's visits and downloads show up in the CSV files | Written and tested locally, the nginx behaviour against nginx 1.26 in a podman container. Nothing has run on the server: the certificate, log rotation and the deploy over SSH are untried |
 | L6 Launch | Screenshots, the public repository with its issue forms and Discussions, the 1.0 release on GitHub, `release.json` | The download button fetches the notarized 1.0 from GitHub, and the three "Tell me" links open the right pages | Screenshots are in place since 2026-11-18, made by `Scripts/site-shots.sh` from 70 public-domain photos (see the note below); the owner has not approved them yet. `/download` still answers "not yet" |
-| L7 Privacy page | The privacy page in three languages, in the footer and the sitemap | The three pages are in the build and `site/test.sh` passes; the owner has read the English; the page is deployed | Built on 2026-11-24. Not deployed, and not yet read by the owner |
+| L7 Privacy page | The privacy page in three languages, in the footer and the sitemap | The three pages are in the build and `site/test.sh` passes; the owner has read the English; the page is deployed | Built on 2026-11-24, deployed on 2026-12-02 at the owner's request. The three addresses answer, each footer links to its language's page and the sitemap lists them. The Russian and the Turkmen still wait for a native reader |
 
 L1 to L5 can be done before the app's M6. L6 waits for the notarized build.
 
