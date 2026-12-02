@@ -49,7 +49,7 @@ otool -L "$APP/Contents/MacOS/Culla"          # no CFNetwork or Network.framewor
 strings "$APP/Contents/MacOS/Culla" | grep -c CullaAutomation   # 0: the harness is compiled out ("Culla-Automation" and "isAutomation", the names of the separate data folders, remain and are harmless)
 ```
 
-- Version 1.0, build 2 (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` in the project). Raise the build number for every upload to notarization. Build 1 was the first 1.0, notarized on 2026-11-21 and never published; build 2 adds the update check.
+- Version 1.0, build 3 (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` in the project). Raise the build number for every upload to notarization. Build 1 was the first 1.0, notarized on 2026-11-21 and never published; build 2 adds the update check and was published on 2026-11-24; build 3 fixes the loupe's zoom when the next photo has another pixel size (2026-12-02).
 - Hardened runtime is on (`ENABLE_HARDENED_RUNTIME = YES`); it is required for notarization.
 - No `com.apple.security.get-task-allow`. With ad hoc signing (`CODE_SIGN_IDENTITY = "-"`) Xcode would add it to Release builds too, and notarization refuses it, so the Release configuration sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`. The commands below pass it as well, so they hold even if the project setting is ever lost.
 - `com.apple.security.network.client` is the only network entitlement, and it is there for one request: the update check reads `https://cullaapp.com/update.json` (docs/architecture.md, "Checking for updates"). No incoming connections, and no network code outside `CullaUpdates`.

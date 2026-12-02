@@ -2,7 +2,7 @@
 
 The steps that turn the source into a package App Store Connect accepts. `Scripts/store.sh` builds, checks and (only when asked) uploads it. The disk image for download from `cullaapp.com` is a separate thing and stays as it is: `Scripts/release.sh` and `Scripts/release.md`.
 
-**Where this stands (2026-12-02).** The owner made the two certificates and the profile, `Scripts/store.sh --preflight` passes, and `Scripts/store.sh` made the signed package of 1.0 (build 2) on its first run: every check passed and nothing in the script needed changing. Nothing has been uploaded. **That package is older than a fix made the same evening** (the loupe's zoom landing beside the evidence, `docs/implementation-plan.md`, M9), so run `Scripts/store.sh` again before uploading, once the owner has decided which version and build number the fixed app carries. Still to do, all the owner's: the app record if it is not there yet, the listing (its text and screenshots are in `appstore_meta/`), the upload and the submission. The list at the end says what has not been verified.
+**Where this stands (2026-12-02).** The owner made the two certificates and the profile, and `Scripts/store.sh --preflight` passes. `Scripts/store.sh` made the signed package of 1.0 (build 3) in `build/store/export/Culla.pkg`: every check passed. Build 3 has the fix for the loupe's zoom (`docs/implementation-plan.md`, M9), which the first package of that day, build 2, did not. Nothing has been uploaded. Still to do, all the owner's: the app record if it is not there yet, the listing (its text and screenshots are in `appstore_meta/`), the upload and the submission. The list at the end says what has not been verified.
 
 ## The short way
 
