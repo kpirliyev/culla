@@ -96,6 +96,8 @@ Two things a reviewer may question: the "Beta" label on sidecars (the guidelines
 
 `cullaapp.com` must not say that Culla is on the App Store until the app is approved and live (`docs/landing-page-plan.md`, "Not to claim"). The one place the site names the store is the privacy page, which the reviewers read: it says that a copy from the Mac App Store has no update check and makes no connection, and nothing about where to get one.
 
+**After approval.** Put the address of Culla's store page (`https://apps.apple.com/…`, from App Store Connect ▸ App Information ▸ View on App Store) into `appStore` in `site/release.json` and deploy the site. That switches on the "View on the Mac App Store" button in the hero and the closing section of all three languages; nothing else needs changing. While the field is empty the button does not exist on the page.
+
 ## Upload and submit
 
 1. Raise `CURRENT_PROJECT_VERSION` if this version's build number was uploaded before.

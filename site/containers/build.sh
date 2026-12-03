@@ -162,4 +162,66 @@ process.exit(bad)
 EOF
 say "ok   scripts/update-json.mjs: published and unpublished releases, values of the wrong shape refused"
 
+# The Mac App Store address (release.json's "appStore"): empty or an
+# https://apps.apple.com/… address, whatever release.json holds today.
+node --input-type=module - <<'EOF' || fail "composables/app-store.mjs"
+import { appStoreLink } from './composables/app-store.mjs'
+let bad = 0
+for (const good of ['', 'https://apps.apple.com/app/id0000000000', 'https://apps.apple.com/us/app/culla/id1234567890?mt=12']) {
+  try {
+    const got = appStoreLink({ appStore: good })
+    if (got !== good) { console.error(`build: appStoreLink gave ${JSON.stringify(got)} for ${JSON.stringify(good)}`); bad = 1 }
+  } catch (error) { console.error(`build: appStoreLink refused ${JSON.stringify(good)}: ${error.message}`); bad = 1 }
+}
+for (const wrong of [undefined, null, 0, ' ', 'apps.apple.com/app/id1', 'http://apps.apple.com/app/id1',
+                     'https://apps.apple.com/', 'https://apps.apple.com', 'https://itunes.apple.com/app/id1',
+                     'https://apps.apple.com.example.com/app/id1', 'https://user@apps.apple.com/app/id1',
+                     'https://apps.apple.com:8443/app/id1', 'https://apps.apple.com/app/id1"><script>',
+                     'https://apps.apple.com/app/id1 ', 'https://APPS.apple.com/app/id1', 'javascript:alert(1)',
+                     'https://apps.apple.com/app/../id1', 'https://apps.apple.com/app/id1#top']) {
+  try { appStoreLink({ appStore: wrong }); console.error(`build: appStoreLink accepted ${JSON.stringify(wrong)}`); bad = 1 }
+  catch (error) { if (!/"appStore"/.test(error.message)) { console.error(`build: unclear message: ${error.message}`); bad = 1 } }
+}
+process.exit(bad)
+EOF
+say "ok   composables/app-store.mjs: empty and apps.apple.com addresses accepted, anything else refused"
+
+# While "appStore" is empty no index or release-notes page names the store
+# (the privacy page has its one sentence); with an address, each language's
+# index has the button in the hero and in the closing section.
+node --input-type=module - "$out" <<'EOF' || fail "the Mac App Store button does not match release.json"
+import { readFileSync } from 'node:fs'
+import { appStoreLink } from './composables/app-store.mjs'
+const out = process.argv[2]
+const link = appStoreLink(JSON.parse(readFileSync('release.json', 'utf8')))
+const want = { en: 'View on the Mac App Store', ru: 'Смотреть в Mac App Store', tk: 'Mac App Store-da aç' }
+let bad = 0
+for (const l of Object.keys(want)) {
+  const index = readFileSync(`${out}/${l}/index.html`, 'utf8')
+  const notes = readFileSync(`${out}/${l}/release-notes/index.html`, 'utf8')
+  if (!link) {
+    for (const [name, html] of [['index', index], ['release-notes', notes]]) {
+      if (/App Store|apps\.apple\.com/i.test(html)) { console.error(`build: ${l}/${name} names the store while "appStore" is empty`); bad = 1 }
+    }
+    continue
+  }
+  const href = link.replaceAll('&', '&amp;')
+  const buttons = index.match(/<a [^>]*class="[^"]*\bapp-store\b[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? []
+  if (buttons.length !== 2) { console.error(`build: ${l}/index.html has ${buttons.length} store buttons; expected 2`); bad = 1 }
+  for (const b of buttons) {
+    if (!b.includes(`href="${href}"`) || !b.includes('rel="noopener"') || !b.includes(`<span>${want[l]}</span>`)) {
+      console.error(`build: ${l}/index.html has a store button without the address, rel="noopener" or its label: ${b.slice(0, 200)}`)
+      bad = 1
+    }
+  }
+  if (!buttons.some((b) => b.includes('hero-store'))) { console.error(`build: ${l}/index.html: no store button in the hero`); bad = 1 }
+}
+process.exit(bad)
+EOF
+if grep -q '"appStore": *""' release.json; then
+    say "ok   \"appStore\" is empty: no index or release-notes page names the Mac App Store"
+else
+    say "ok   \"appStore\" is set: the store button is in the hero and the closing section of every language"
+fi
+
 say "built $(find "$out" -type f | wc -l) files into site/$out"

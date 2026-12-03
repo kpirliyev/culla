@@ -17,6 +17,9 @@ const { locale, t } = useI18n()
           </svg>
           <span>{{ t('hero.github') }}</span>
         </a>
+        <!-- Only once release.json has the store's address; hidden on phones
+             and tablets with "View on GitHub", the closing section keeps it. -->
+        <AppStoreButton class="hero-store" />
         <!-- On a phone: without JavaScript this is a link to this page, to copy
              or share by hand; culla.js turns it into a copy button. -->
         <a

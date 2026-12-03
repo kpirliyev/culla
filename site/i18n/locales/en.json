@@ -17,6 +17,7 @@
     "lead": "It finds the blinks, the blur and the lookalikes with Apple’s Vision framework, which runs on your Mac’s Neural Engine. You decide, one key at a time.",
     "download": "Download for Mac",
     "github": "View on GitHub",
+    "appStore": "View on the Mac App Store",
     "copy": "Copy link for your Mac",
     "copied": "Link copied",
     "copiedSay": "Link copied. Open it on your Mac.",

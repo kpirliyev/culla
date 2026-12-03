@@ -1,5 +1,6 @@
 import release from '~~/release.json'
 import { githubLinks } from './github.mjs'
+import { appStoreLink } from './app-store.mjs'
 
 export const SITE_URL = 'https://cullaapp.com'
 /** The year in the footer's copyright line. */
@@ -29,10 +30,15 @@ export interface ReleaseInfo {
   size: number
   sha256: string
   date: string
+  /** Culla's page on the Mac App Store (https://apps.apple.com/…), or empty while it is not there. */
+  appStore: string
 }
 
 /** The repository, the release, the issue forms, Discussions and the files on GitHub. */
 export const GITHUB = githubLinks(release as ReleaseInfo)
+
+/** Culla's page on the Mac App Store, or '' while it is not there; then no page names the store. */
+export const APP_STORE = appStoreLink(release as ReleaseInfo)
 
 export function useRelease() {
   const { locale } = useI18n()

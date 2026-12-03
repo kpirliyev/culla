@@ -44,7 +44,7 @@ Friendly, the opposite of corporate, in the spirit of free software: someone mad
 - **Apple Vision and the Neural Engine.** Culla's detection is Apple's Vision, Core Image and ImageIO, with no third-party models. Vision runs its models on the Neural Engine, GPU or CPU and chooses among them itself; macOS gives no supported reading of which one a run used. So the page says "built on Apple's Vision framework, which runs on your Mac's Neural Engine" and never shows a usage percentage.
 - **No performance claims.** No photos-per-second figure, no "in minutes", no "fast", "instant" or "faster than", no comparison of any kind. How quick culling feels is shown by the keyboard demo and described only as behaviour: every decision is one key, and you can start while Culla is still looking through the shoot.
 - **Sidecars are beta.** XMP sidecars carry a Beta label wherever they appear, and no editor is named as reading them. The hand-off the page leads with is the `_Rejected` folder.
-- **Not to claim.** Accuracy figures (detection defaults are provisional until M7), App Store availability, compatibility with a named editor. The privacy page has the site's one sentence about the Mac App Store, because the store's reviewers read that page before the app is live: it says what a copy from the store does (no update check, no connection) and not that such a copy can be had. Nothing else on the site names the store until the app is approved and live.
+- **Not to claim.** Accuracy figures (detection defaults are provisional until M7), App Store availability, compatibility with a named editor. The privacy page has the site's one sentence about the Mac App Store, because the store's reviewers read that page before the app is live: it says what a copy from the store does (no update check, no connection) and not that such a copy can be had. Nothing else on the site names the store until the app is approved and live. The "View on the Mac App Store" button (hero and closing download) is built but switched off: it appears only when `site/release.json` holds the store's address in `appStore`, and while that is empty the build checks that no index or release-notes page names the store.
 
 ## Wireframes
 
@@ -72,9 +72,10 @@ Everything here must fit in 1280 × 720 and in 375 × 667 without scrolling, in 
 - **Download buttons**, directly under the text:
   - Primary, filled: "Download for Mac", linking to `/download`.
   - Secondary, outlined, with GitHub's mark: "View on GitHub", linking to the repository (asked for by the owner on 2026-11-20; it replaced "See how it works").
+  - Once Culla is on the Mac App Store (and only then: `appStore` in `site/release.json`), a third button, outlined like the second: "View on the Mac App Store", «Смотреть в Mac App Store», "Mac App Store-da aç", linking to the store's page. It has a small bag drawn for the site, not Apple's mark or badge. In the hero's text column it takes a second row under the other two; at 1280 × 720 the hero still fits in all three languages (measured on 2026-12-03 with a placeholder address). Asked for by the owner on 2026-12-03.
   - One quiet line beneath: "Version 1.0 · 00 MB · macOS 26 or later · Free and open source. No account."
 - A real screenshot of stack review to the right of the text on wide screens, below the buttons on narrow ones, so the buttons never leave the first screen.
-- On a phone the primary button stays and the secondary one becomes "Copy link for your Mac", since the app cannot be installed there. Button text must fit one line at 375 px in every language: the Russian wireframe needed «Скопировать ссылку для Mac» without «вашего».
+- On a phone the primary button stays and the secondary one becomes "Copy link for your Mac", since the app cannot be installed there; the store button is hidden in the hero with "View on GitHub" and stays in the closing section. Button text must fit one line at 375 px in every language: the Russian wireframe needed «Скопировать ссылку для Mac» without «вашего».
 
 ### 2. Proof strip
 
@@ -139,7 +140,7 @@ Marked up as FAQ structured data.
 
 ### 10. Closing download
 
-A closing line, "Try it on your next shoot.", the download button again with the same quiet line, then a footer: release notes, "Privacy" linking to the privacy page, "Source code" linking to the repository, "Report a problem" linking to the issue chooser (`https://github.com/kpirliyev/culla/issues/new/choose`), the language switch as flags, and the copyright line "© 2026 Kerim Pirliyev".
+A closing line, "Try it on your next shoot.", the download button again (with the store button beside it once `appStore` is set; the two stack on a phone) with the same quiet line, then a footer: release notes, "Privacy" linking to the privacy page, "Source code" linking to the repository, "Report a problem" linking to the issue chooser (`https://github.com/kpirliyev/culla/issues/new/choose`), the language switch as flags, and the copyright line "© 2026 Kerim Pirliyev".
 
 ## The privacy page
 
@@ -180,12 +181,12 @@ Recalled for pattern, not for looks: IINA, Rectangle, Maccy, Stats, HandBrake, O
 - Every language has its own address: `/en/`, `/ru/`, `/tk/`, with `hreflang` links between them and `/en/` marked as the default. The language is in the address, so no cookie is needed to remember it.
 - The icon: `site/scripts/sync-icon.mjs` reads the largest image in `Culla/Assets.xcassets/AppIcon.appiconset/` and writes the favicon, the touch icons, the icon in the page's top bar and the sharing image. It runs before every `npm run dev` and `npm run generate`, and its output is not committed. To change the icon, replace it in the Xcode project and build the site again.
 - Screenshots sit in named slots (`site/public/shots/<name>.<lang>.png`). A slot without a file draws a grey placeholder, so the site can be built before the screenshots exist.
-- Release data comes from `site/release.json` (repository, version, file name, size, SHA-256, date, minimum macOS), filled in at release time. The build also writes `/update.json` from it, the file the app's update check reads. Every GitHub address on the page is built from its `repository` field, `kpirliyev/culla`, so the name is written in one place. The build makes no network request, and the pages load nothing from GitHub: they link to it.
+- Release data comes from `site/release.json` (repository, version, file name, size, SHA-256, date, minimum macOS, and `appStore`, the address of Culla's page on the Mac App Store, empty until the app is live there), filled in at release time. A non-empty `appStore` that is not an `https://apps.apple.com/…` address stops the build (`site/composables/app-store.mjs`). The build also writes `/update.json` from it, the file the app's update check reads. Every GitHub address on the page is built from its `repository` field, `kpirliyev/culla`, so the name is written in one place. The build makes no network request, and the pages load nothing from GitHub: they link to it.
 - Screenshots are made from the Debug build with the existing interface scripts in each language, on photos the owner has the right to publish.
 - Site budgets (targets for the build, not text on the page): a few kilobytes of JavaScript, usable with JavaScript off, no inline script or style in the generated pages, Lighthouse 95 or more in every category.
 - Accessibility: keyboard reachable, visible focus, contrast AA, alt text for every screenshot, Reduce Motion honoured.
 - Search and sharing: title and description per language, an Open Graph image, `SoftwareApplication` structured data with price 0, the MIT licence and the repository's address.
-- Links that leave the site (all of them go to GitHub) open in the same tab and carry `rel="noopener"`.
+- Links that leave the site (all of them go to GitHub, and one to the Mac App Store once `appStore` is set) open in the same tab and carry `rel="noopener"`.
 
 ### nginx
 

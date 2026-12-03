@@ -307,8 +307,12 @@ code {
    "Copy link for your Mac" on phones and tablets. */
 .hero-copy { display: none; }
 
+/* "View on the Mac App Store" (only once release.json has its address) goes
+   with "View on GitHub": not in the hero where the app cannot be installed,
+   so the phone's first screen keeps its two buttons; the closing section
+   shows it everywhere. */
 @media (max-width: 599px), (hover: none) and (pointer: coarse) {
-  .hero-github { display: none; }
+  .hero-github, .hero-store { display: none; }
   .hero-copy { display: inline-flex; }
 }
 
@@ -885,6 +889,16 @@ code {
   text-align: center;
 }
 .closing .version-line { margin-top: -6px; }
+/* Download and "View on the Mac App Store" side by side, stacked on a phone. */
+.closing-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  .closing-buttons { flex-direction: column; align-items: stretch; gap: 10px; }
+}
 
 /* Footer */
 .footer { border-top: 1px solid var(--line); }

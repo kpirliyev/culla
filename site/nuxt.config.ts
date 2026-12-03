@@ -2,6 +2,11 @@ import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileS
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { updateJson } from './scripts/update-json.mjs'
+import { appStoreLink } from './composables/app-store.mjs'
+
+// A wrong "appStore" in release.json stops the build here, before any page is
+// rendered, with the message from composables/app-store.mjs.
+appStoreLink(JSON.parse(readFileSync(fileURLToPath(new URL('./release.json', import.meta.url)), 'utf8')))
 
 // Screenshots dropped into public/shots/ as <slot>.<lang>.png are found here at
 // build time; ShotSlot shows a drawn placeholder for any slot without one.
