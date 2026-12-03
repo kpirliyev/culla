@@ -74,7 +74,7 @@ Then `Scripts/store.sh --preflight` must pass.
 
 Filled in by the owner in App Store Connect. The wording rules of `docs/landing-page-plan.md` hold here too: free and open source under the MIT licence, no performance claims, sidecars labelled Beta.
 
-The text to paste and the screenshots to upload are in `appstore_meta/`, one folder per store language (`en-US`, `ru`) and one file per field; its README lists the fields, their limits and how the screenshots are made.
+The text to paste and the screenshots to upload are in `appstore_meta/`, a folder on the owner's Mac that git ignores (since 2026-12-03; it was committed for a day, so the repository's history has the first version). It has one folder per store language (`en-US`, `ru`) and one file per field; its README lists the fields, their limits and how the screenshots are made.
 
 | Field | Note |
 | --- | --- |
