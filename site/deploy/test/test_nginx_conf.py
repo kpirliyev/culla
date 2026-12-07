@@ -204,8 +204,7 @@ class StructureTests(unittest.TestCase):
                         expected += ["[::]:" + l for l in expected]
                     self.assertEqual(listens, sorted(expected))
                     self.assertNotIn("default_server", text)
-                    self.assertNotIn("http2;", text.replace("http2 on;", ""))  # no "listen ... http2"
-                    self.assertEqual(text.count("http2 on;"), listens.count("443 ssl"))
+                    self.assertNotIn("http2", text)  # HTTP/2 is not enabled anywhere
                     names = re.findall(r"server_name\s+([^;]+);", text)
                     if www == "yes":
                         self.assertEqual(names[0], "cullaapp.com www.cullaapp.com")

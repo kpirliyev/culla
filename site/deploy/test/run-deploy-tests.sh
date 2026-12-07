@@ -591,8 +591,6 @@ done
 if setup CULLA_DEPLOY_USER="$me" CULLA_WITH_WWW=maybe >/dev/null 2>&1; then fail "accepted CULLA_WITH_WWW=maybe"; fi
 if msg="$(setup 2>&1)"; then fail "asked for a new certificate without an account or CERTBOT_AGREE_TOS"; fi
 grep -q "CERTBOT_AGREE_TOS=yes" <<<"$msg" || fail "unclear message: $msg"
-if msg="$(setup FAKE_NGINX_VERSION=1.22.1 CERTBOT_AGREE_TOS=yes 2>&1)"; then fail "accepted nginx 1.22"; fi
-grep -q "older than 1.25.1" <<<"$msg" || fail "unclear message: $msg"
 mv "$host/etc/nginx/snippets/acme-challenge.conf" "$work/acme.conf"
 if msg="$(setup CERTBOT_AGREE_TOS=yes 2>&1)"; then fail "ran without the host's acme snippet"; fi
 grep -q "acme-challenge.conf" <<<"$msg" || fail "unclear message: $msg"
@@ -602,7 +600,7 @@ if msg="$(setup CERTBOT_AGREE_TOS=yes 2>&1)"; then fail "ran without the host's 
 grep -q "no default server on port 80" <<<"$msg" || fail "unclear message: $msg"
 mv "$work/00-default.conf" "$host/etc/nginx/conf.d/00-default.conf"
 [ "$(host_tree)" = "$before" ] || fail "a refused run changed something"
-ok "setup-host.sh refuses: without root, without CULLA_DEPLOY_USER, bad account names, bad yes/no, no account and no CERTBOT_AGREE_TOS, nginx older than 1.25.1, no acme snippet, no default servers; nothing changed"
+ok "setup-host.sh refuses: without root, without CULLA_DEPLOY_USER, bad account names, bad yes/no, no account and no CERTBOT_AGREE_TOS, no acme snippet, no default servers; nothing changed"
 
 out1="$(setup CERTBOT_AGREE_TOS=yes)"
 [ "$(cat "$host/certbot.calls")" = "certonly --webroot -w $host/var/www/letsencrypt --cert-name cullaapp.com -d cullaapp.com --non-interactive --agree-tos --register-unsafely-without-email

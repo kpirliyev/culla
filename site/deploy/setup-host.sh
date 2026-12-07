@@ -24,8 +24,8 @@
 # are missing it stops instead of making its own.
 #
 # What it does, in order (every step is skipped when already done):
-#   1. checks, without changing anything: root, the settings, nginx 1.25.1
-#      or later, certbot, python3, the acme snippet and its webroot, the
+#   1. checks, without changing anything: root, the settings, nginx,
+#      certbot, python3, the acme snippet and its webroot, the
 #      host's default servers on 80 and 443 (and whether they listen on
 #      IPv6, which Culla then follows), a Let's Encrypt account or
 #      CERTBOT_AGREE_TOS=yes when a certificate is needed
@@ -93,11 +93,6 @@ for command in nginx certbot python3 crontab; do
     command -v "$command" >/dev/null || die "$command is not installed"
 done
 [ "$PASSWORDLESS" = no ] || command -v visudo >/dev/null || die "visudo is not installed (package sudo)"
-
-nginx_version="$(nginx -v 2>&1 | sed -n 's#.*nginx/\([0-9][0-9.]*\).*#\1#p')"
-python3 -c 'import sys; v = [int(p) for p in sys.argv[1].split(".")]; sys.exit(0 if v >= [1, 25, 1] else 1)' \
-    "${nginx_version:-0}" 2>/dev/null \
-    || die "nginx ${nginx_version:-of unknown version} is older than 1.25.1, which \"http2 on;\" needs (see SETUP.md)"
 
 ACME_SNIPPET="$ROOT/etc/nginx/snippets/acme-challenge.conf"
 WEBROOT="$ROOT/var/www/letsencrypt"

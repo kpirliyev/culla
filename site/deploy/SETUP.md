@@ -29,10 +29,8 @@ export CULLA_DEPLOY_KEY=$HOME/.ssh/<key>     # only to use one particular key
 
 `setup-host.sh` checks these and stops, changing nothing, if one is missing:
 
-- nginx 1.25.1 or newer (the configuration uses `http2 on;`), certbot,
-  python3. On an older nginx, change `listen 443 ssl;` plus `http2 on;` to
-  `listen 443 ssl http2;` in every HTTPS server of `cullaapp.com.conf` and
-  remove the version check in `setup-host.sh`.
+- nginx, certbot, python3. The configuration does not enable HTTP/2: no
+  `http2 on;` and no `listen ... http2` in any HTTPS server.
 - `/etc/nginx/snippets/acme-challenge.conf`, serving
   `/.well-known/acme-challenge/` from `/var/www/letsencrypt`.
 - Default servers for unknown names on ports 80 and 443 (in `conf.d/` or

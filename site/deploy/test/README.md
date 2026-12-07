@@ -47,7 +47,7 @@ installed.
   JSON fields in both configurations, the full `$remote_addr`), the exact
   CSP, the security headers in every block with its own `add_header`; for
   every variant (www and IPv6 on and off) of both configurations, as
-  `remote-install.sh` renders them: the listen lines, `http2 on;`, the
+  `remote-install.sh` renders them: the listen lines, no `http2`, the
   server names, the acme snippet in the port-80 server, no `default_server`,
   and nothing at http level but maps (none in the bootstrap file), the log
   format and servers; `tls.conf`
