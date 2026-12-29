@@ -1,6 +1,6 @@
 # Culla — Landing Page Plan
 
-Last updated: 2026-12-02
+Last updated: 2026-12-29
 
 A plan for the public website of Culla, `https://cullaapp.com`. The site is in `site/`; its README says how to build and deploy it. The page has one job: a photographer who lands on it understands in five seconds that Culla is free and open source, that it runs on their Mac's own hardware, and that culling happens from the keyboard, and can download it without scrolling.
 
@@ -44,7 +44,7 @@ Friendly, the opposite of corporate, in the spirit of free software: someone mad
 - **Apple Vision and the Neural Engine.** Culla's detection is Apple's Vision, Core Image and ImageIO, with no third-party models. Vision runs its models on the Neural Engine, GPU or CPU and chooses among them itself; macOS gives no supported reading of which one a run used. So the page says "built on Apple's Vision framework, which runs on your Mac's Neural Engine" and never shows a usage percentage.
 - **No performance claims.** No photos-per-second figure, no "in minutes", no "fast", "instant" or "faster than", no comparison of any kind. How quick culling feels is shown by the keyboard demo and described only as behaviour: every decision is one key, and you can start while Culla is still looking through the shoot.
 - **Sidecars are beta.** XMP sidecars carry a Beta label wherever they appear, and no editor is named as reading them. The hand-off the page leads with is the `_Rejected` folder.
-- **Not to claim.** Accuracy figures (detection defaults are provisional until M7), App Store availability, compatibility with a named editor. The privacy page has the site's one sentence about the Mac App Store, because the store's reviewers read that page before the app is live: it says what a copy from the store does (no update check, no connection) and not that such a copy can be had. Nothing else on the site names the store until the app is approved and live. The "View on the Mac App Store" button (hero and closing download) is built but switched off: it appears only when `site/release.json` holds the store's address in `appStore`, and while that is empty the build checks that no index or release-notes page names the store.
+- **Not to claim.** Accuracy figures (detection defaults are provisional until M7), compatibility with a named editor. The privacy page has the site's one sentence about the Mac App Store, because the store's reviewers read that page before the app is live: it says what a copy from the store does (no update check, no connection) and not that such a copy can be had. Culla has been live on the store since 2026-12-28, so the page now has the "View on the Mac App Store" button (hero and closing download) and names the store nowhere else. The button appears only when `site/release.json` holds the store's address in `appStore`, and while that is empty the build checks that no index or release-notes page names the store.
 
 ## Wireframes
 
